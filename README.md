@@ -1,6 +1,13 @@
 # sunset-hunters-site
 Site for sunset-hunters-club
 
+`auth-callback.html` must be published at the site root: the mobile app's signup,
+resend and email-change flows redirect to `https://sunsethunters.club/auth-callback.html`.
+Keep this URL in Supabase Auth's allowed redirect URLs. The page forwards the
+confirmation parameters to the app and offers a manual return if automatic opening
+is blocked. A matching source copy lives in the app repository's `site/` folder.
+Run the handoff checks with `node --test auth-callback.test.mjs`.
+
 ## Globe rendering
 
 The globe uses locally hosted Natural Earth 1:110m land polygons, sampled into

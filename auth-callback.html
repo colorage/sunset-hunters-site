@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sunset Hunters Club — Verification</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 0%, #2d1b4e 0%, #1c142e 55%, #0f0a1a 100%);
+      color: #fff6ec;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(36, 26, 58, 0.88);
+      border: 1px solid rgba(255, 179, 92, 0.22);
+      border-radius: 28px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .badge {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 24px;
+      border-radius: 24px;
+      background: rgba(255, 179, 92, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+    }
+    h1 {
+      font-size: 26px;
+      line-height: 1.25;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    p {
+      font-size: 15px;
+      line-height: 1.55;
+      color: #c9bddb;
+      margin-bottom: 24px;
+    }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 16px 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffb35c 0%, #ff7a35 50%, #ff5500 100%);
+      color: #1c142e;
+      font-size: 16px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+    }
+    .hint {
+      margin-top: 20px;
+      margin-bottom: 0;
+      font-size: 13px;
+      color: #9e90b5;
+    }
+    .error-badge {
+      background: rgba(255, 92, 92, 0.16);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div id="badge" class="badge" aria-hidden="true">&#9728;&#65039;</div>
+    <h1 id="title">Email confirmed</h1>
+    <p id="subtitle">Your email address is verified. Tap below to open Sunset Hunters Club and continue.</p>
+    <a id="open-btn" class="btn" href="sunsethunters://verify-email">Open Sunset Hunters Club</a>
+    <p id="hint" class="hint">If the app does not open automatically, you can return to Sunset Hunters Club and sign in with your email and password.</p>
+  </main>
+
+  <script>
+    (function () {
+      var rawHash = window.location.hash ? window.location.hash.substring(1) : '';
+      var rawQuery = window.location.search ? window.location.search.substring(1) : '';
+      var hashParams = new URLSearchParams(rawHash);
+      var queryParams = new URLSearchParams(rawQuery);
+
+      function getParam(key) {
+        return hashParams.get(key) || queryParams.get(key) || '';
+      }
+
+      var type = getParam('type');
+      var error = getParam('error');
+      var errorDescription = getParam('error_description');
+      var accessToken = getParam('access_token');
+      var refreshToken = getParam('refresh_token');
+      var tokenHash = getParam('token_hash') || getParam('token');
+      var code = getParam('code');
+
+      var badgeEl = document.getElementById('badge');
+      var titleEl = document.getElementById('title');
+      var subtitleEl = document.getElementById('subtitle');
+      var openBtn = document.getElementById('open-btn');
+      var hintEl = document.getElementById('hint');
+
+      var targetPath = 'verify-email';
+      if (type === 'recovery') {
+        targetPath = 'reset-password';
+        titleEl.textContent = 'Reset your password';
+        subtitleEl.textContent = 'Tap below to open Sunset Hunters Club and choose a new password.';
+        openBtn.textContent = 'Open app to reset password';
+      } else if (type === 'email_change') {
+        targetPath = 'verify-email';
+        titleEl.textContent = 'New email confirmed';
+        subtitleEl.textContent = 'Your email address has been updated. Tap below to return to Sunset Hunters Club.';
+      } else if (accessToken || tokenHash || code || type === 'signup') {
+        targetPath = 'verify-email';
+        titleEl.textContent = 'Email confirmed!';
+        subtitleEl.textContent = 'You\u2019re all set \u2014 let\u2019s catch tonight\u2019s sunset.';
+      }
+
+      if (error) {
+        badgeEl.className = 'badge error-badge';
+        badgeEl.textContent = '\u26A0\uFE0F';
+        titleEl.textContent = 'Verification link expired';
+        subtitleEl.textContent = errorDescription
+          ? errorDescription.replace(/\+/g, ' ')
+          : 'This confirmation link is invalid or has already been used.';
+        hintEl.textContent = 'If you already clicked this link once, your email is likely confirmed \u2014 open Sunset Hunters Club and sign in.';
+      }
+
+      var suffix = '';
+      if (rawHash) {
+        suffix = '#' + rawHash;
+      } else if (rawQuery) {
+        suffix = '?' + rawQuery;
+      }
+      var deepLink = 'sunsethunters://' + targetPath + suffix;
+      openBtn.setAttribute('href', deepLink);
+
+      if (!error && (accessToken || refreshToken || tokenHash || code || type)) {
+        setTimeout(function () {
+          window.location.href = deepLink;
+        }, 300);
+      }
+    })();
+  </script>
+</body>
+</html>
