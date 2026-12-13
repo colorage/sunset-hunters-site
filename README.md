@@ -24,3 +24,16 @@ Twilight glow is an artistic treatment, not a forecast of sky conditions.
 
 Serve this folder over HTTP (for example, `python3 -m http.server 4173`) to preview.
 Run geographic and terminator checks with `node --test globe-math.test.mjs`.
+
+## Admin statistics (`/stats`)
+
+`stats/index.html` is a private, `noindex` dashboard with DAU/WAU/MAU, growth, retention,
+churn, engagement, acquisition sources and photo counts. It holds no data itself: it asks the
+`admin-stats` Supabase Edge Function (app repository, `supabase/functions/admin-stats`) with the
+`STATS_ADMIN_SECRET` key typed on the login screen. The key stays in the browser's session
+storage, or local storage when "remember" is ticked. Metric definitions are on the page under
+"Як лічацца метрыкі".
+
+To preview locally against a stub, serve this folder and open
+`http://localhost:<port>/stats/?api=http://localhost:<stub-port>/admin-stats` (the `api`
+override works only on localhost).
