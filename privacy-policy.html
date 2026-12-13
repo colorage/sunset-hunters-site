@@ -5,47 +5,82 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Sunset Hunters Club — Privacy Policy</title>
   <style>
+    * { box-sizing: border-box; }
     body {
-      font: 16px/1.6 system-ui, -apple-system, sans-serif;
-      max-width: 720px;
-      margin: 48px auto;
-      padding: 0 20px;
-      color: #241c33;
-      background: #fffdf9;
+      font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      color: #33291C;
+      background: #FFF8F0;
     }
-    h1 { font-size: 2rem; margin-bottom: 0.25rem; }
-    h2 { font-size: 1.25rem; margin-top: 2rem; color: #3c2a4d; }
-    a { color: #a44715; }
-    .meta { color: #6b5e7a; font-size: 0.95rem; margin-bottom: 2rem; }
+    h1 {
+      font-size: 2rem;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+      color: #33291C;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin-top: 2rem;
+      margin-bottom: 0.5rem;
+      color: #33291C;
+    }
+    p, li { color: #574D40; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 0.5rem; }
+    a { color: #F0541E; font-weight: 600; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .meta {
+      color: #7C7061;
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid #F0E5D6;
+    }
   </style>
 </head>
 <body>
   <h1>Sunset Hunters Club Privacy Policy</h1>
   <p class="meta">
-    Last updated: November 22, 2026<br>
+    Last updated: December 13, 2026<br>
     Controller: siaroža (Sergey Pekhteerau), Poland · Privacy contact: <a href="mailto:hi@siaroza.com">hi@siaroza.com</a>
   </p>
 
-  <p>Sunset Hunters Club lets account holders photograph sunsets and share them with other users. This policy explains the data used by the Android app and its Supabase backend.</p>
+  <p>Sunset Hunters Club lets account holders photograph sunsets and share them with other users. This policy explains the data used by the mobile app and its Supabase backend.</p>
 
   <h2>Data we use</h2>
   <ul>
     <li><strong>Account:</strong> email address, nickname, authentication identifiers, and password hash managed by Supabase Auth. Google or Apple sign-in provides an identity token when selected.</li>
-    <li><strong>Public posts:</strong> sunset photo, thumbnail, nickname, capture time, precise capture coordinates, city/country label, and likes. Other app users can see posts on the feed and map. Public image URLs can be shared outside the app.</li>
-    <li><strong>Safety:</strong> reports, blocks, rule acceptance, image hashes, moderation outcomes, and review notes. New photos and thumbnails are sent to OpenAI's image moderation API before publication. Rejected uploads are removed from staging, subject to cleanup retries.</li>
-    <li><strong>Device:</strong> foreground location to calculate the sunset window and label photos; camera to capture a photo; optional local notification permission for sunset reminders. The app stores session and preference data on the device.</li>
+    <li><strong>Public posts:</strong> sunset photo, thumbnail, nickname, capture time, approximate capture location (photos from earlier versions may have precise coordinates), city/country label, and likes. Other app users can see posts on the feed and map. Public image URLs can be shared outside the app.</li>
+    <li>You can choose an optional <strong>profile photo</strong> from your library and crop it on your device. Approved profile photos appear in Live Feed and leaderboards. You can replace or remove yours from Profile.</li>
+    <li><strong>Safety:</strong> reports, blocks, rule acceptance, image hashes, moderation outcomes, and review notes. New sunset photos, their thumbnails, and cropped profile photos are sent to OpenAI's image moderation API before publication. Rejected sunset uploads are removed from staging, subject to cleanup retries.</li>
+    <li><strong>Device:</strong> approximate foreground location to calculate the sunset window and label photos; camera to capture a photo; optional local notification permission for sunset reminders. The app stores session and preference data on the device. If foreground location access is granted and the device cannot obtain coordinates, the home screen contacts GeoJS. GeoJS receives the public IP address and returns an approximate location for the sunset estimate. The app uses this estimate on the home screen and keeps it only in memory.</li>
     <li><strong>Support:</strong> information you send when requesting help or account deletion.</li>
   </ul>
-  <p>The app has no third-party analytics or crash-reporting SDK and does not register remote push tokens.</p>
+  <p>With Sunset Live Activity enabled on iPhone, Supabase stores the account and installation identifiers, ActivityKit push tokens, city label, app language and upcoming solar times. Apple delivers the countdown and its phase changes. Turning this feature off or signing out removes the registration when the device connects. Account deletion removes it immediately.</p>
+
+  <p>With device notification permission and either Photo of the Day wins or Rays summary enabled, Supabase stores an installation identifier, Expo push token, account ID, app language, time zone and alert preferences. Expo and the Apple or Google push service deliver winner alerts and daily summaries. You can turn each off in Settings. Disabling both or signing out removes the registration when the app connects. Account deletion also removes it. The app has no third-party analytics or crash-reporting SDK.</p>
 
   <h2>Why we use it</h2>
-  <p>We process account and post data to perform our service contract with you (GDPR Art. 6(1)(b)); foreground location, camera, and optional local notifications with your device permission/consent (GDPR Art. 6(1)(a) and 6(1)(b)); and safety/moderation data to keep the community safe and comply with platform and legal obligations (GDPR Art. 6(1)(f) and 6(1)(c)).</p>
+  <p>We process account and post data to perform our service contract with you (GDPR Art. 6(1)(b)); foreground location, camera, and optional notifications with your device permission/consent (GDPR Art. 6(1)(a) and 6(1)(b)); and safety/moderation data to keep the community safe and comply with platform and legal obligations (GDPR Art. 6(1)(f) and 6(1)(c)).</p>
 
   <h2>Who receives it</h2>
   <p>Supabase (EU Central / Frankfurt region) hosts authentication, database, storage, and Edge Functions. OpenAI processes newly uploaded images for automated safety moderation. Google or Apple processes sign-in when you choose that method. Map tiles and external geocoding/map resources receive standard network metadata when the map loads. International transfers outside the EEA are protected by Standard Contractual Clauses (SCCs) where applicable.</p>
 
+  <h2 id="instagram">Instagram profile and optional publication</h2>
+  <p><strong>Your Instagram link.</strong> If you choose “Show on my profile”, we store your Instagram username until you change it, remove it or delete your account. Other signed-in users who can see your profile can open the link. You can edit or remove it under Profile → Settings → Instagram profile or from the Instagram section on Home. We never ask for your Instagram password. Adding a link does not give the club permission to post any photo.</p>
+  <p><strong>Your choice for each photo.</strong> After a sunset goes live or from its menu, you can choose “Club Instagram” and then “Allow publication”. This gives us your consent to share that specific photo publicly on <a href="https://www.instagram.com/sunsethunters.club/">@sunsethunters.club</a> to showcase the community and promote the app. We include your Instagram username only if you select the credit option. Otherwise we publish without a name or tag. We do not add your email, capture coordinates or location label. Participation is optional and has no effect on access, rankings or Photo of the Day. Existing photos and new uploads start without permission.</p>
+  <p><strong>Who receives your data.</strong> We rely on consent for the optional profile link and separately for Instagram publication (GDPR Art. 6(1)(a)). Opening a link connects you to Instagram. If we feature your photo, Meta receives it and any credit you selected. Anyone worldwide may see, copy or reshare the post. Meta may process data outside the EEA. See <a href="https://privacycenter.instagram.com/policy/">Meta’s privacy policy</a> for its own processing, international transfers and safeguards.</p>
+  <p><strong>Withdrawal and retention.</strong> Choose the photo’s menu → Club Instagram → Withdraw permission, or email <a href="mailto:hi@siaroza.com">hi@siaroza.com</a>. You can withdraw at any time without affecting the lawfulness of earlier processing. Deleting your account or the photo, replacing it, or moderation hiding it also ends permission. Changing or removing your Instagram link ends permissions that used that tag. It does not affect uncredited photos.</p>
+  <p>We keep your account ID, photo ID, file path, selected credit, terms version and permission date while permission is active. When it ends, we delete the permission record, stop new use and remove our Instagram posts without undue delay. We retain a post reference until removal is complete to handle the takedown (GDPR Art. 6(1)(c)). We cannot delete copies made by others.</p>
+  <h2 id="instagram-licence">Optional Instagram photo licence (2026-12-13)</h2>
+  <p>Only selecting “Allow publication” grants this licence. You confirm that you are at least 18, took the photo, hold the necessary rights and that nobody is recognizable in it. You keep your copyright.</p>
+  <p>Until permission ends, you grant siaroža (Sergey Pekhteerau), operator of Sunset Hunters Club, a non-exclusive, worldwide, royalty-free licence to reproduce this photo digitally, crop and resize it for Instagram, and display and make it publicly available on demand through @sunsethunters.club posts, carousels, Stories and Reels. You authorize us to grant Meta the sublicence required by the <a href="https://help.instagram.com/581066165581870">Instagram Terms of Use</a> for that publication. No paid ads, sale or other use by the club is authorized. You may end the licence at any time by withdrawing permission as described above.</p>
+
   <h2>Retention and deletion</h2>
-  <p>Posts remain until you delete them or your account, or they are removed after moderation. Unfinished staged uploads are scheduled for cleanup after 24 hours. Account deletion in <strong>Profile → Settings → Delete account</strong> removes the account, associated posts, likes, profile data, and stored files (with asynchronous storage cleanup retried hourly). Email deletion requests are processed within 30 days. You can also view deletion instructions at <a href="./delete-account.html">our account deletion page</a>.</p>
+  <p>Sunset posts remain until you delete them or your account, or a moderator removes them. Your profile photo remains until you remove it, replace it, delete your account, or a moderator removes it. Unfinished staged uploads are scheduled for cleanup after 24 hours. Account deletion in <strong>Profile → Settings → Delete account</strong> removes the account, associated posts, likes, profile data, and stored files (with asynchronous storage cleanup retried hourly). Email deletion requests are processed within 30 days. Minimal moderation and security records may be retained where required to enforce account restrictions or comply with legal obligations. You can also view deletion instructions at <a href="./delete-account.html">our account deletion page</a>.</p>
 
   <h2>Your choices and rights</h2>
   <p>You can deny camera, location, or notifications through device settings; capture or reminders may then be unavailable. You can delete your own photo, block another user, export a machine-readable JSON copy of your data (<strong>Profile → Settings → Export my data</strong>), and request account deletion in Settings. Under GDPR, you may also request access, correction, portability, restriction, or erasure, or object to processing by contacting <a href="mailto:hi@siaroza.com">hi@siaroza.com</a>. You also have the right to lodge a complaint with the Polish data protection authority (UODO) or your local supervisory authority.</p>
