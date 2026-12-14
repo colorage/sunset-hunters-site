@@ -546,9 +546,11 @@
   const PROVIDERS = { google: 'Google', apple: 'Apple', email: 'Email', unknown: 'Невядома' };
   const PLATFORMS = { iOS: 'iOS (App Store)', Android: 'Android (Google Play)', Web: 'Вэб-браўзер', Other: 'Іншае', Unknown: 'Невядома' };
   const regionNames = (() => { try { return new Intl.DisplayNames(['be', 'en'], { type: 'region' }); } catch { return null; } })();
-  const countryName = code => {
-    if (!code || code === 'Unknown') return 'Невядома';
-    try { return regionNames?.of(code) || code; } catch { return code; }
+  // Keys are ISO codes; a photo without one is grouped by the country name it was saved with.
+  const countryName = key => {
+    if (!key || key === 'Unknown') return 'Невядома';
+    if (!/^[A-Z]{2}$/.test(key)) return key;
+    try { return regionNames?.of(key) || key; } catch { return key; }
   };
 
   function render() {
@@ -628,7 +630,7 @@
     for (const [key, title, label] of [
       ['platform', 'Платформа', x => PLATFORMS[x.key] || x.key],
       ['provider', 'Спосаб рэгістрацыі', x => PROVIDERS[x.key] || x.key],
-      ['country', 'Краіна (паводле фота)', x => countryName(x.key)],
+      ['country', 'Краіна (паводле фота)', x => x.key === 'Unknown' ? 'Яшчэ без фота' : countryName(x.key)],
     ]) {
       const p = document.createElement('div'); p.className = 'panel';
       const h = document.createElement('h3'); h.textContent = title;
