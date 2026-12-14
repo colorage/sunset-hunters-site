@@ -49,3 +49,11 @@ test('expired links show an error and offer a manual return without auto-opening
   assert.match(location.href, /^https:/);
   assert.equal(timers.length, 0);
 });
+
+test('the badge mirrors the email that sent the link', () => {
+  const badge = suffix => openCallback(suffix).elements.get('badge').textContent;
+  assert.equal(badge('#token_hash=hash&type=recovery'), '🔑');
+  assert.equal(badge('#access_token=access&refresh_token=refresh&type=signup'), '✅');
+  assert.equal(badge('#token_hash=hash&type=email_change'), '✅');
+  assert.equal(badge('#error=access_denied'), '⚠️');
+});

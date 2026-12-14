@@ -2,89 +2,178 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1C142E">
   <title>Sunset Hunters Club — Verification</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <style>
+    /* Same dusk look as the auth emails (supabase/templates in sunset-hunters-club) and app tokens. */
     :root {
       color-scheme: dark;
+      --page: #1C142E;
+      --card: #2B2144;
+      --line: #3D3160;
+      --ink: #FFFFFF;
+      --muted: #B9AFD1;
+      --faint: #9E90B5;
+      --primary: #FF7A2F;
+      --primary-deep: #F0541E;
+      --gold: #FFC53D;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
+    html {
+      background: var(--page);
+    }
     body {
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      background: radial-gradient(circle at 50% 0%, #2d1b4e 0%, #1c142e 55%, #0f0a1a 100%);
-      color: #fff6ec;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 44px 24px 48px;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Inter, var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #FFC53D, #FF7A2F, #F0541E);
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      text-decoration: none;
+    }
+    .brand svg {
+      display: block;
+      width: 56px;
+      height: 30px;
+      fill: var(--primary);
+    }
+    .brand span {
+      font-family: "Space Grotesk", var(--sans);
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
     }
     .card {
       width: 100%;
-      max-width: 420px;
-      background: rgba(36, 26, 58, 0.88);
-      border: 1px solid rgba(255, 179, 92, 0.22);
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--line);
       border-radius: 28px;
-      padding: 36px 28px;
+      padding: 40px 32px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
     .badge {
       width: 72px;
       height: 72px;
       margin: 0 auto 24px;
       border-radius: 24px;
-      background: rgba(255, 179, 92, 0.14);
+      background: var(--line);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 34px;
+      font-size: 32px;
+      line-height: 1;
+    }
+    .error-badge {
+      background: rgba(229, 72, 77, 0.22);
     }
     h1 {
-      font-size: 26px;
-      line-height: 1.25;
+      font-family: "Space Grotesk", var(--sans);
+      font-size: 28px;
+      line-height: 34px;
       font-weight: 700;
+      letter-spacing: -0.5px;
       margin-bottom: 12px;
-      letter-spacing: -0.02em;
     }
     p {
       font-size: 15px;
-      line-height: 1.55;
-      color: #c9bddb;
-      margin-bottom: 24px;
+      line-height: 22px;
+      color: var(--muted);
+      margin-bottom: 28px;
     }
     .btn {
-      display: inline-block;
+      display: block;
       width: 100%;
-      padding: 16px 22px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #ffb35c 0%, #ff7a35 50%, #ff5500 100%);
-      color: #1c142e;
-      font-size: 16px;
-      font-weight: 700;
+      padding: 18px 24px;
+      border-radius: 28px;
+      background: var(--primary);
+      color: var(--ink);
+      font-size: 17px;
+      line-height: 20px;
+      font-weight: 600;
       text-decoration: none;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.15s ease, background-color 0.15s ease;
     }
     .btn:active {
       transform: scale(0.98);
-      opacity: 0.92;
+      background: var(--primary-deep);
+    }
+    .btn:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
     }
     .hint {
-      margin-top: 20px;
-      margin-bottom: 0;
+      margin: 16px 0 0;
       font-size: 13px;
-      color: #9e90b5;
+      line-height: 18px;
     }
-    .error-badge {
-      background: rgba(255, 92, 92, 0.16);
+    footer {
+      margin-top: 28px;
+      font-size: 13px;
+      line-height: 19px;
+      color: var(--faint);
+      text-align: center;
+    }
+    footer a {
+      color: inherit;
+    }
+    @media (max-width: 480px) {
+      body {
+        padding: 40px 16px;
+      }
+      .card {
+        padding: 32px 20px;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 30px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn {
+        transition: none;
+      }
     }
   </style>
 </head>
 <body>
+  <a class="brand" href="https://sunsethunters.club/">
+    <svg viewBox="10 25 100 54" aria-hidden="true" focusable="false"><path d="M60 25C62.0783 25 64.127 25.1269 66.1387 25.3732C66.6337 25.4338 67.001 25.8573 67.001 26.356V43.1448C67.001 44.1679 68.3555 44.5309 68.867 43.6448L77.3322 28.9823C77.5775 28.5574 78.0953 28.3722 78.5508 28.5544C80.5552 29.3564 82.4945 30.2864 84.3613 31.3301L85.5752 32.0312C87.4471 33.1478 89.24 34.3827 90.9433 35.7264C91.3282 36.0301 91.4264 36.5707 91.1812 36.9953L84.7236 48.1799C84.212 49.0659 85.2036 50.0575 86.0896 49.5459L97.3702 43.0328C97.7882 42.7915 98.3198 42.8825 98.6265 43.2552C100.227 45.2005 101.684 47.2682 102.98 49.4434L103.64 50.5859C104.863 52.7671 105.929 55.0481 106.819 57.4155C106.989 57.8675 106.802 58.3736 106.384 58.6151L97.689 63.635C96.803 64.1465 97.1659 65.501 98.189 65.501H108.273C108.752 65.501 109.165 65.8411 109.248 66.3133C109.742 69.1348 110 72.038 110 75.001C110 76.0348 109.967 77.0611 109.905 78.0793C109.873 78.6 109.438 79.001 108.916 79.001H85.8527C85.237 79.001 84.7689 78.4498 84.8386 77.838C84.9447 76.9069 85 75.9604 85 75.001C85 61.1939 73.8071 50.001 60 50.001C53.7307 50.001 48.0008 52.3091 43.6126 56.1215C43.1223 56.5474 42.356 56.4396 42.0312 55.8771L30.4263 35.7768C30.1735 35.339 30.2866 34.7804 30.6961 34.4839C31.8676 33.6359 33.0777 32.8382 34.3223 32.0918L35.7158 31.2861C36.9651 30.5907 38.2468 29.9465 39.5588 29.3577C40.0205 29.1505 40.5615 29.3317 40.8145 29.7699L51.135 47.6442C51.6465 48.5302 53.001 48.1672 53.001 47.1442V26.356C53.001 25.8573 53.3683 25.4338 53.8633 25.3732C55.8744 25.127 57.9224 25 60 25Z"/><path d="M34.1467 71.001C34.7623 71.001 35.2303 71.5519 35.1608 72.1636C35.0551 73.0949 35 74.0417 35 75.001C35 75.9603 35.0551 76.9071 35.1608 77.8383C35.2303 78.45 34.7623 79.001 34.1466 79.001H11.0822C10.5605 79.001 10.1254 78.6 10.0937 78.0793C10.0317 77.0611 10 76.0347 10 75.001C10 73.9674 10.0317 72.9409 10.0937 71.9227C10.1254 71.402 10.5605 71.001 11.0822 71.001H34.1467Z"/><path d="M40.227 57.8102C40.775 58.1266 40.8941 58.8657 40.4979 59.3591C38.9179 61.3263 37.6291 63.5375 36.6976 65.9274C36.4679 66.5169 35.7685 66.7831 35.2206 66.4667L15.1891 54.9018C14.7442 54.6449 14.5653 54.0921 14.7855 53.6279C15.254 52.6406 15.7549 51.6716 16.2842 50.7207L17.1328 49.25C17.6903 48.3239 18.278 47.4181 18.893 46.5326C19.1858 46.1111 19.7532 45.9902 20.1977 46.2468L40.227 57.8102Z"/></svg>
+    <span>Sunset Hunters Club</span>
+  </a>
   <main class="card">
     <div id="badge" class="badge" aria-hidden="true">&#9728;&#65039;</div>
     <h1 id="title">Email confirmed</h1>
@@ -92,6 +181,7 @@
     <a id="open-btn" class="btn" href="sunsethunters://verify-email">Open Sunset Hunters Club</a>
     <p id="hint" class="hint">If the app does not open automatically, you can return to Sunset Hunters Club and sign in with your email and password.</p>
   </main>
+  <footer>Sunny from Sunset Hunters Club &middot; <a href="https://sunsethunters.club/">sunsethunters.club</a></footer>
 
   <script>
     (function () {
@@ -121,27 +211,30 @@
       var targetPath = 'verify-email';
       if (type === 'recovery') {
         targetPath = 'reset-password';
+        badgeEl.textContent = '🔑';
         titleEl.textContent = 'Reset your password';
         subtitleEl.textContent = 'Tap below to open Sunset Hunters Club and choose a new password.';
         openBtn.textContent = 'Open app to reset password';
       } else if (type === 'email_change') {
         targetPath = 'verify-email';
+        badgeEl.textContent = '✅';
         titleEl.textContent = 'New email confirmed';
         subtitleEl.textContent = 'Your email address has been updated. Tap below to return to Sunset Hunters Club.';
       } else if (accessToken || tokenHash || code || type === 'signup') {
         targetPath = 'verify-email';
+        badgeEl.textContent = '✅';
         titleEl.textContent = 'Email confirmed!';
-        subtitleEl.textContent = 'You\u2019re all set \u2014 let\u2019s catch tonight\u2019s sunset.';
+        subtitleEl.textContent = 'You’re all set — let’s catch tonight’s sunset.';
       }
 
       if (error) {
         badgeEl.className = 'badge error-badge';
-        badgeEl.textContent = '\u26A0\uFE0F';
+        badgeEl.textContent = '⚠️';
         titleEl.textContent = 'Verification link expired';
         subtitleEl.textContent = errorDescription
           ? errorDescription.replace(/\+/g, ' ')
           : 'This confirmation link is invalid or has already been used.';
-        hintEl.textContent = 'If you already clicked this link once, your email is likely confirmed \u2014 open Sunset Hunters Club and sign in.';
+        hintEl.textContent = 'If you already clicked this link once, your email is likely confirmed — open Sunset Hunters Club and sign in.';
       }
 
       var suffix = '';
