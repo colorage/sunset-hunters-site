@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Sunset Hunters Club — Privacy Policy</title>
+  <title>Sunset Hunters Club Privacy Policy</title>
+  <link rel="alternate" hreflang="pl" href="privacy-policy.pl.html">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -30,65 +31,99 @@
     p, li { color: #574D40; }
     ul { padding-left: 20px; }
     li { margin-bottom: 0.5rem; }
-    a { color: #F0541E; font-weight: 600; text-decoration: none; }
+    a { color: #9A3D12; font-weight: 600; text-underline-offset: 3px; }
     a:hover { text-decoration: underline; }
     .meta {
-      color: #7C7061;
+      color: #65584B;
       font-size: 0.95rem;
       margin-bottom: 2rem;
       padding-bottom: 1.25rem;
       border-bottom: 1px solid #F0E5D6;
     }
+    body { overflow-wrap: anywhere; }
+    nav, footer { display: flex; flex-wrap: wrap; column-gap: 1.25rem; row-gap: 0.4rem; }
+    nav { font-size: 0.9375rem; margin-bottom: 1.75rem; }
+    footer { border-top: 1px solid #E3D0BA; padding-top: 1.25rem; margin-top: 2rem; }
+    h2 { scroll-margin-top: 1rem; }
+    @media print {
+      body { background: white; padding: 0; max-width: none; font-size: 11pt; }
+      nav, footer { display: none; }
+      h1, h2 { break-after: avoid; }
+      p, li { orphans: 3; widows: 3; }
+    }
   </style>
 </head>
 <body>
+  <nav>
+    <a href="terms-of-use.html">Terms of Use</a>
+    <a href="privacy-policy.pl.html" hreflang="pl" lang="pl">Polski</a>
+  </nav>
+  <main>
   <h1>Sunset Hunters Club Privacy Policy</h1>
-  <p class="meta">
-    Last updated: December 13, 2026<br>
-    Controller: siaroža (Sergey Pekhteerau), Poland · Privacy contact: <a href="mailto:hi@siaroza.com">hi@siaroza.com</a>
-  </p>
+  <p class="meta">Version PP-2026-12-14 · December 14, 2026 · Effective when published after advance notice to members.</p>
 
-  <p>Sunset Hunters Club lets account holders photograph sunsets and share them with other users. This policy explains the data used by the mobile app and its Supabase backend.</p>
-
-  <h2>Data we use</h2>
+  <p>The controller is siaroža (Sergey Pekhteerau), Poland. Contact <a href="mailto:hi@siaroza.com">hi@siaroza.com</a> about privacy.</p>
+  <p>Sunset Hunters Club lets account holders photograph sunsets and share them with other users. This policy explains the data used by the mobile app, its Supabase backend and our official website. The <a href="terms-of-use.html">Terms of Use</a> explain photo rights. The sections on automatic publication and invitations apply only once we offer those features. Saving preferences or approving an individual post does not activate them.</p>
+  <h2 id="data">Data we use</h2>
   <ul>
-    <li><strong>Account:</strong> email address, nickname, authentication identifiers, and password hash managed by Supabase Auth. Google or Apple sign-in provides an identity token when selected.</li>
-    <li><strong>Public posts:</strong> sunset photo, thumbnail, nickname, capture time, approximate capture location (photos from earlier versions may have precise coordinates), city/country label, and likes. Other app users can see posts on the feed and map. Public image URLs can be shared outside the app.</li>
-    <li>You can choose an optional <strong>profile photo</strong> from your library and crop it on your device. Approved profile photos appear in Live Feed and leaderboards. You can replace or remove yours from Profile.</li>
-    <li><strong>Safety:</strong> reports, blocks, rule acceptance, image hashes, moderation outcomes, and review notes. New sunset photos, their thumbnails, and cropped profile photos are sent to OpenAI's image moderation API before publication. Rejected sunset uploads are removed from staging, subject to cleanup retries.</li>
-    <li><strong>Device:</strong> approximate foreground location to calculate the sunset window and label photos; camera to capture a photo; optional local notification permission for sunset reminders. The app stores session and preference data on the device. If foreground location access is granted and the device cannot obtain coordinates, the home screen contacts GeoJS. GeoJS receives the public IP address and returns an approximate location for the sunset estimate. The app uses this estimate on the home screen and keeps it only in memory.</li>
-    <li><strong>Support:</strong> information you send when requesting help or account deletion.</li>
+    <li><strong>Account.</strong> Email address, Sunset Hunters Club username (nickname), authentication identifiers, and password hash managed by Supabase Auth. Google or Apple sign-in provides an identity token when selected.</li>
+    <li><strong>Public posts.</strong> Sunset photo, thumbnail, nickname, capture time, approximate capture location (photos from earlier versions may have precise coordinates), city/country label, and likes. Other app users can see posts on the feed and map. Public image URLs can be shared outside the app.</li>
+    <li>You can choose an optional <strong>profile photo</strong> from your library and crop it on your device. Approved profile photos are visible in Live Feed and leaderboards. You can replace or remove yours from Profile.</li>
+    <li><strong>Safety.</strong> Reports, blocks, rule acceptance, image hashes, moderation outcomes, and review notes. New sunset photos, their thumbnails, and cropped profile photos are sent to OpenAI's image moderation API before publication. Rejected sunset uploads are removed from staging, subject to cleanup retries.</li>
+    <li><strong>Device.</strong> We use approximate foreground location to calculate the sunset window and label photos. We use the camera to take a photo and optional local notifications for sunset reminders. The app stores session and preference data on the device. If foreground location access is granted and the device cannot obtain coordinates, the home screen contacts GeoJS. GeoJS receives the public IP address and returns an approximate location for the sunset estimate. The app uses this estimate on the home screen and keeps it only in memory.</li>
+    <li><strong>Photo of the Day.</strong> The winning photo, contest date, Rays and account reference. For the new publication programme we need the accepted Terms version and timestamp, the specific photo and upload time, your attribution choice and the credit used, if any.</li>
+    <li><strong>Instagram and publication records.</strong> Optional Instagram username, profile visibility choice, account authorization confirmation, invitation preference, consent and withdrawal times, destination, post reference, publication and removal dates, and invitation and collaboration status where available. We keep internal references to match choices to the correct account and photo.</li>
+    <li><strong>Support.</strong> Information you send when requesting help or account deletion.</li>
   </ul>
   <p>With Sunset Live Activity enabled on iPhone, Supabase stores the account and installation identifiers, ActivityKit push tokens, city label, app language and upcoming solar times. Apple delivers the countdown and its phase changes. Turning this feature off or signing out removes the registration when the device connects. Account deletion removes it immediately.</p>
-
   <p>With device notification permission and either Photo of the Day wins or Rays summary enabled, Supabase stores an installation identifier, Expo push token, account ID, app language, time zone and alert preferences. Expo and the Apple or Google push service deliver winner alerts and daily summaries. You can turn each off in Settings. Disabling both or signing out removes the registration when the app connects. Account deletion also removes it. The app has no third-party analytics or crash-reporting SDK.</p>
-
-  <h2>Why we use it</h2>
-  <p>We process account and post data to perform our service contract with you (GDPR Art. 6(1)(b)); foreground location, camera, and optional notifications with your device permission/consent (GDPR Art. 6(1)(a) and 6(1)(b)); and safety/moderation data to keep the community safe and comply with platform and legal obligations (GDPR Art. 6(1)(f) and 6(1)(c)).</p>
-
-  <h2>Who receives it</h2>
-  <p>Supabase (EU Central / Frankfurt region) hosts authentication, database, storage, and Edge Functions. OpenAI processes newly uploaded images for automated safety moderation. Google or Apple processes sign-in when you choose that method. Map tiles and external geocoding/map resources receive standard network metadata when the map loads. International transfers outside the EEA are protected by Standard Contractual Clauses (SCCs) where applicable.</p>
-
+  <h2 id="purposes">Why we use it</h2>
+  <p><strong>Core service (GDPR Art. 6(1)(b)).</strong> We use the data necessary to provide your account, determine your sunset window, handle your requested uploads, show the feed and map, count Rays and select the in-app winner. We record the Terms version and time to administer the agreement and check which uploads it covers. Device permissions control access to the camera and foreground location.</p>
+  <p><strong>Optional choices (Art. 6(1)(a)).</strong> We use consent for optional notifications, the public Instagram profile link and the existing per-photo Instagram option. Each choice is separate. Accepting the Terms grants a copyright licence. It gives no blanket consent to process personal data.</p>
+  <p><strong>Publishing winners outside the app.</strong> Where publishing the photo, linking it to you or displaying your club username involves personal data, we require separate, voluntary consent for the selected channels and credit (Art. 6(1)(a)). That choice may cover future eligible wins until withdrawn. You need not approve every photo. We use your saved preference to honour your choice of byline. We check the applicable licence, current attribution preference and any required consent before posting. Without the necessary permissions we skip the post. Declining does not affect the in-app award or core service.</p>
+  <p><strong>Invitations (Art. 6(1)(a)).</strong> We use the Instagram username, authorization confirmation and collaboration preference to send automatic invitations only with separate, freely given consent. Sharing a profile link, choosing a credit or accepting the Terms cannot enable invitations. We do not use Instagram usernames for unrelated marketing, advertising, profiling or audience analysis. If a member gives us a handle for an account they manage for someone else, the member is our source. We require authorization, a lawful basis for processing the account holder’s data and any required notice to that person before sending an invitation.</p>
+  <p><strong>Safety and records (Art. 6(1)(f)).</strong> Our legitimate interests are to moderate content, prevent unauthorized invitations and impersonation, document the scope of permissions, avoid duplicate posts, manage takedowns and resolve disputes. We limit processing to what is necessary and only rely on these interests where your interests and rights do not override them. You can object.</p>
+  <p><strong>Legal duties (Art. 6(1)(c)).</strong> We keep evidence of consent as required by GDPR Art. 7(1), handle data rights requests under Arts. 12–22 and comply with applicable legal reporting obligations. We use this basis only where a specific duty applies.</p>
+  <h2 id="recipients">Who receives it</h2>
+  <p>Supabase (EU Central / Frankfurt region) hosts authentication, database, storage and Edge Functions. OpenAI processes new images for automated safety moderation. Google or Apple processes sign-in when selected. Map tiles, geocoding and other external resources receive standard network metadata when loaded. Our website is hosted on GitHub Pages. GitHub logs visitor IP addresses for security. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</p>
+  <p><strong>Public channels.</strong> Website visitors can see published winners and any chosen credit. If we publish on <a href="https://www.instagram.com/sunsethunters.club/">@sunsethunters.club</a>, Meta receives the publication copy and caption. For an invitation we also provide the authorized Instagram username to Meta so it can notify that account. Opening an Instagram link connects you to Instagram. These posts can be viewed, copied or shared worldwide. The club does not authorize AI training. Platforms may have their own rules on public content, including AI use. We skip any channel where we cannot meet the licence limits. Meta’s own processing, retention and transfers are described in <a href="https://privacycenter.instagram.com/policy/">Meta’s privacy policy</a>. See also the <a href="https://help.instagram.com/581066165581870">Instagram Terms of Use</a>.</p>
+  <p><strong>International transfers.</strong> Suppliers including Meta may process data outside the European Economic Area. Where we transfer personal data outside the EEA, we must verify an applicable adequacy decision or appropriate safeguards such as the European Commission’s Standard Contractual Clauses and any necessary additional measures. Contact us for the relevant countries, safeguards and a copy of applicable clauses. We will identify the arrangements for a new publishing integration before transferring data through it.</p>
   <h2 id="instagram">Instagram profile and optional publication</h2>
-  <p><strong>Your Instagram link.</strong> If you choose “Show on my profile”, we store your Instagram username until you change it, remove it or delete your account. Other signed-in users who can see your profile can open the link. You can edit or remove it under Profile → Settings → Instagram profile or from the Instagram section on Home. We never ask for your Instagram password. Adding a link does not give the club permission to post any photo.</p>
-  <p><strong>Your choice for each photo.</strong> After a sunset goes live or from its menu, you can choose “Club Instagram” and then “Allow publication”. This gives us your consent to share that specific photo publicly on <a href="https://www.instagram.com/sunsethunters.club/">@sunsethunters.club</a> to showcase the community and promote the app. We include your Instagram username only if you select the credit option. Otherwise we publish without a name or tag. We do not add your email, capture coordinates or location label. Participation is optional and has no effect on access, rankings or Photo of the Day. Existing photos and new uploads start without permission.</p>
-  <p><strong>Who receives your data.</strong> We rely on consent for the optional profile link and separately for Instagram publication (GDPR Art. 6(1)(a)). Opening a link connects you to Instagram. If we feature your photo, Meta receives it and any credit you selected. Anyone worldwide may see, copy or reshare the post. Meta may process data outside the EEA. See <a href="https://privacycenter.instagram.com/policy/">Meta’s privacy policy</a> for its own processing, international transfers and safeguards.</p>
-  <p><strong>Withdrawal and retention.</strong> Choose the photo’s menu → Club Instagram → Withdraw permission, or email <a href="mailto:hi@siaroza.com">hi@siaroza.com</a>. You can withdraw at any time without affecting the lawfulness of earlier processing. Deleting your account or the photo, replacing it, or moderation hiding it also ends permission. Changing or removing your Instagram link ends permissions that used that tag. It does not affect uncredited photos.</p>
-  <p>We keep your account ID, photo ID, file path, selected credit, terms version and permission date while permission is active. When it ends, we delete the permission record, stop new use and remove our Instagram posts without undue delay. We retain a post reference until removal is complete to handle the takedown (GDPR Art. 6(1)(c)). We cannot delete copies made by others.</p>
-  <h2 id="instagram-licence">Optional Instagram photo licence (2026-12-13)</h2>
-  <p>Only selecting “Allow publication” grants this licence. You confirm that you are at least 18, took the photo, hold the necessary rights and that nobody is recognizable in it. You keep your copyright.</p>
-  <p>Until permission ends, you grant siaroža (Sergey Pekhteerau), operator of Sunset Hunters Club, a non-exclusive, worldwide, royalty-free licence to reproduce this photo digitally, crop and resize it for Instagram, and display and make it publicly available on demand through @sunsethunters.club posts, carousels, Stories and Reels. You authorize us to grant Meta the sublicence required by the <a href="https://help.instagram.com/581066165581870">Instagram Terms of Use</a> for that publication. No paid ads, sale or other use by the club is authorized. You may end the licence at any time by withdrawing permission as described above.</p>
-
-  <h2>Retention and deletion</h2>
-  <p>Sunset posts remain until you delete them or your account, or a moderator removes them. Your profile photo remains until you remove it, replace it, delete your account, or a moderator removes it. Unfinished staged uploads are scheduled for cleanup after 24 hours. Account deletion in <strong>Profile → Settings → Delete account</strong> removes the account, associated posts, likes, profile data, and stored files (with asynchronous storage cleanup retried hourly). Email deletion requests are processed within 30 days. Minimal moderation and security records may be retained where required to enforce account restrictions or comply with legal obligations. You can also view deletion instructions at <a href="./delete-account.html">our account deletion page</a>.</p>
-
-  <h2>Your choices and rights</h2>
-  <p>You can deny camera, location, or notifications through device settings; capture or reminders may then be unavailable. You can delete your own photo, block another user, export a machine-readable JSON copy of your data (<strong>Profile → Settings → Export my data</strong>), and request account deletion in Settings. Under GDPR, you may also request access, correction, portability, restriction, or erasure, or object to processing by contacting <a href="mailto:hi@siaroza.com">hi@siaroza.com</a>. You also have the right to lodge a complaint with the Polish data protection authority (UODO) or your local supervisory authority.</p>
-
-  <h2>Children and Child Safety Standards</h2>
-  <p>Sunset Hunters Club is intended for users aged 16 and older (or the minimum digital consent age in your country) and is not directed to children. We maintain a strict zero-tolerance policy against Child Sexual Abuse and Exploitation (CSAE) and Child Sexual Abuse Material (CSAM). All uploaded images undergo automated pre-publication safety screening, and users can report any content or account directly inside the app or by emailing <a href="mailto:hi@siaroza.com">hi@siaroza.com</a>. Confirmed violations result in immediate content removal, account termination, and reporting to NCMEC and relevant law enforcement authorities.</p>
-
-  <h2>Changes and contact</h2>
-  <p>We will update the date and policy when processing changes. Contact <a href="mailto:hi@siaroza.com">hi@siaroza.com</a> about privacy or safety concerns.</p>
+  <p><strong>Earlier profile links.</strong> In versions that offer a public link, if you choose “Show on my profile”, signed-in users who can see your profile can open the link. Edit or remove it under Profile → Settings → Instagram profile or from the Instagram section on Home where available. You must own or be authorized to use that account. We never ask for your Instagram password, OAuth login or direct-message verification. If this option is no longer available, contact us to remove a saved link. We do not turn an earlier link into a collaboration request.</p>
+  <p><strong>Your existing per-photo choice.</strong> In versions that offer Club Instagram, “Allow publication” gives permission only for the selected photo. You can withdraw it from the photo’s menu → Club Instagram → Withdraw permission or by email. Deleting your account or photo, replacing the photo or moderation hiding it also ends permission. We treat a change or removal of a public profile link as withdrawal of earlier permissions that used that tag. Uncredited per-photo permissions remain unaffected.</p>
+  <h2 id="instagram-licence">Optional Instagram photo licence for individual photos</h2>
+  <p><strong>Individual permissions (2026-12-13 and 2026-12-14).</strong> This option covers only a photo you expressly authorized. You confirm that you are at least 18, took the photo, hold the necessary rights and that nobody is recognizable. You retain copyright. Until permission ends, the club has a non-exclusive, worldwide, royalty-free licence to reproduce, crop, resize and display that photo publicly on demand in organic posts, carousels, Stories and Reels on @sunsethunters.club to showcase the community and app. We allow only the platform permissions strictly necessary for that publication. No advertising, sale, AI training or unrelated commercial use is authorized. If a platform requires broader rights, we skip it.</p>
+  <p><strong>When you see “Confirm each photo separately”,</strong> saving your defaults gives us no licence. Individual winner permissions dated 2026-12-14 use your club nickname or no byline. An optional Instagram handle is for a collaboration invitation only. A change to defaults may leave an older individual permission on file. Use “Withdraw permission” for that entry in Settings or email us. We must check that your invitation consent still applies before sending anything.</p>
+  <p>An earlier choice to credit an Instagram tag applies only to the original authorization. We do not use that handle as a caption credit for new publications or substitute a different credit without authorization. If your choice cannot be respected, we skip the post. You can withdraw at any time. The old permission cannot be converted into a winner’s licence or collaboration consent.</p>
+  <h2 id="photo-of-the-day">Photo of the Day and Instagram collaboration</h2>
+  <p><strong>Two independent settings.</strong> Once available, you can change either choice at any time in Profile → Settings → Photo of the Day · Instagram.</p>
+  <ul>
+    <li><strong>Publish anonymously</strong> leaves your name and author tag out. <strong>Credit my username</strong> uses only your Sunset Hunters Club username in the caption. We check your current choice before posting. You can request changes to earlier posts by email.</li>
+    <li><strong>Instagram collaboration</strong> is optional and off until you opt in. Enter or update an Instagram username, confirm your authority and choose whether to invite that account automatically if you win. Using another person’s account without authorization is prohibited. Remove the username or turn invitations off to withdraw consent for future invitations. A new account requires a fresh confirmation and opt-in.</li>
+  </ul>
+  <p>The Instagram account owner must independently accept in Instagram. <strong>Accepting may reveal the Instagram identity publicly, even with anonymous attribution.</strong> An invitation already delivered may remain visible. Contact us to report an unauthorized invitation or request removal of a collaboration.</p>
+  <p><strong>Before external publication</strong> we require a copy stripped of EXIF and other embedded metadata, including GPS coordinates. We do not include email addresses, internal IDs, capture coordinates, location labels or other unnecessary personal information in public files, links or captions. We exclude photos with recognizable people. A scene, earlier post or collaboration can still identify someone. Omitting the credit does not make the photo fully anonymous.</p>
+  <h2 id="retention">Retention and deletion</h2>
+  <p>Sunset posts remain until you delete them or your account, or a moderator removes them. Your profile photo remains until you remove it, replace it, delete your account or a moderator removes it. Unfinished staged uploads are scheduled for cleanup after 24 hours. Profile → Settings → Delete account removes the account, posts, likes, profile data and stored files, with asynchronous storage cleanup retried hourly. Email deletion requests are processed within 30 days. See <a href="https://sunsethunters.club/delete-account.html">account deletion instructions</a>. Minimal moderation and security records may be kept where needed to enforce restrictions or meet legal duties.</p>
+  <ul>
+    <li>We keep an optional profile link until changed, removed or the account is deleted. We use a collaboration username only while needed for authorized invitations. A separately enabled profile link remains independent.</li>
+    <li>Attribution and invitation settings remain until changed, withdrawn or the account is closed. We keep the Terms version and acceptance time while the agreement or an authorized publication depends on them.</li>
+    <li>For individual permissions, we keep the account and photo references, file path, selected credit, any invitation handle, terms version and permission date only while permission is active. We delete the permission record when it ends.</li>
+    <li>We keep publication references while a post is live and until removal is complete. We keep invitation records until resolution or cancellation and the end of any resulting collaboration. An unanswered invitation must be closed when consent, the post or the account ends, whichever comes first. We then delete them unless limited evidence is necessary to demonstrate consent, handle a specific dispute or comply with law. We keep only that evidence until the applicable duty or claim period ends, then erase it.</li>
+  </ul>
+  <h2 id="rights">Your choices and rights</h2>
+  <p>You can deny device permissions, which may disable capture or reminders. You can delete your photo, block a member, export a machine-readable JSON copy of your data in Profile → Settings → Export my data and request account deletion.</p>
+  <p>You can withdraw each optional consent at any time through the corresponding setting or by emailing <a href="mailto:hi@siaroza.com">hi@siaroza.com</a>. Withdrawal does not affect the lawfulness of earlier processing. To stop external publication or request removal of a previous post, send its link or enough information to identify it. When you withdraw publication consent, we stop further use and remove affected posts we control without undue delay. Withdrawing invitation consent alone does not remove a post. We cannot remove independent copies, reposts or caches held by others.</p>
+  <p>Contact us for access, correction, erasure, restriction or portability where applicable. You may object to processing based on legitimate interests. We may need to verify your identity. You can complain to <a href="https://uodo.gov.pl/">Poland’s data protection authority (UODO)</a> or your local supervisory authority.</p>
+  <h2 id="children">Children and Child Safety Standards</h2>
+  <p>Sunset Hunters Club is intended for users aged 16 and older (or the minimum digital consent age in your country) and is not directed to children. The external photo licences are restricted to adults aged 18 or over.</p>
+  <p>We maintain zero tolerance for Child Sexual Abuse and Exploitation (CSAE) and Child Sexual Abuse Material (CSAM). All uploaded images undergo automated pre-publication safety screening. Report content or accounts in the app or by emailing <a href="mailto:hi@siaroza.com">hi@siaroza.com</a>. Confirmed violations result in immediate content removal, account termination and reporting to NCMEC and relevant law enforcement authorities.</p>
+  <h2 id="changes">Changes and contact</h2>
+  <p>We update the version and date when processing changes. We will notify existing members directly of material changes and their effective date before the new use begins. We will obtain fresh consent where required. We require express acceptance of the updated Terms before publishing under the new licence. Earlier uploads remain outside its scope. Contact <a href="mailto:hi@siaroza.com">hi@siaroza.com</a> about privacy or safety.</p>
+  </main>
+  <footer>
+    <a href="terms-of-use.html">Terms of Use</a>
+    <a href="privacy-policy.pl.html" hreflang="pl" lang="pl">Polski</a>
+  </footer>
 </body>
 </html>

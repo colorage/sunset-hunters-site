@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Join Sunset Hunters Club</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px;
+      background: radial-gradient(ellipse at top, #3a245a, #151023 72%); color: #fff6ec;
+      font: 16px/1.5 system-ui, sans-serif; }
+    main { width: min(100%, 440px); background: #261b3b; padding: 30px; border-radius: 26px; }
+    h1 { margin: 0 0 10px; font-size: clamp(26px, 7vw, 37px); line-height: 1.15; }
+    p { margin: 12px 0 18px; color: #ead9f2; }
+    a, button { font: inherit; border: 0; cursor: pointer; }
+    .primary, .store { display: block; padding: 12px 15px; border-radius: 18px; text-align: center; font-weight: 650; }
+    .primary { color: #26142a; background: #ffad68; text-decoration: none; }
+    .stores { display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); margin: 14px 0; }
+    .store, button { color: #fff6ec; background: #49365e; }
+    button { padding: 10px; border-radius: 12px; }
+    code { display: block; margin: 9px 0; overflow-wrap: anywhere; user-select: all; }
+    [hidden] { display: none; }
+    .heading { color: #ffad68; font-weight: 650; margin: 0 0 10px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="heading">Sunset Hunters Club</p>
+    <h1>Chase the next sunset together</h1>
+    <p id="missing">Open a friend’s invitation to get their code.</p>
+    <section id="invite" hidden>
+      <p>Open the app and create your account to join through this invitation.</p>
+      <a class="primary" id="open-app" href="sunsethunters://invite">Open Sunset Hunters Club</a>
+      <p>Installing for the first time? Copy the code before you download, then paste it when choosing your hunter name.</p>
+      <code id="code"></code>
+      <button id="copy" type="button">Copy invite code</button>
+      <span id="feedback" role="status"></span>
+    </section>
+    <div class="stores">
+      <a class="store" href="https://apps.apple.com/app/id6755496827">App Store</a>
+      <a class="store" href="https://play.google.com/store/apps/details?id=club.sunsethunters.app">Google Play</a>
+    </div>
+  </main>
+  <script>
+    const code = new URLSearchParams(location.search).get('invite') ?? '';
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)) {
+      document.getElementById('missing').hidden = true;
+      document.getElementById('invite').hidden = false;
+      document.getElementById('code').textContent = code;
+      document.getElementById('open-app').href = `sunsethunters://invite?invite=${encodeURIComponent(code)}`;
+      document.getElementById('copy').addEventListener('click', async () => {
+        const feedback = document.getElementById('feedback');
+        try {
+          await navigator.clipboard.writeText(code);
+          feedback.textContent = 'Copied.';
+        } catch {
+          feedback.textContent = 'Select the code above to copy it.';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
