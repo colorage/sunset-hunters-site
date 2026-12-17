@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="be">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Instagram · Sunset Hunters Club</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        color-scheme: dark;
+        --line: #26334a;
+        --panel: #101828;
+        --muted: #a9b5ca;
+        --orange: #ffab76;
+      }
+      body {
+        margin: 0;
+        color: #f3efe9;
+        font: 15px/1.5 system-ui;
+        background: radial-gradient(ellipse 75% 400px at 50% 0, #192b47, transparent), #070b16;
+        min-height: 100vh;
+      }
+      main {
+        max-width: 1320px;
+        padding: 32px clamp(16px, 4vw, 48px) 80px;
+        margin: auto;
+      }
+      header,
+      .row,
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      header {
+        justify-content: space-between;
+      }
+      .brand {
+        font-size: 12px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--orange);
+        font-weight: 750;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 38px);
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font-size: 22px;
+        margin: 36px 0 14px;
+      }
+      p,
+      time,
+      small {
+        color: var(--muted);
+      }
+      a {
+        color: var(--orange);
+        overflow-wrap: anywhere;
+      }
+      button,
+      input,
+      select,
+      .link {
+        font: inherit;
+        color: inherit;
+        padding: 10px 14px;
+        border: 1px solid #344562;
+        border-radius: 10px;
+        background: #172339;
+        max-width: 100%;
+        min-width: 0;
+      }
+      button,
+      .link {
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      button:hover,
+      .link:hover {
+        border-color: var(--orange);
+      }
+      button:disabled {
+        opacity: 0.52;
+        cursor: default;
+      }
+      .primary {
+        background: #ff985b;
+        color: #231408;
+        border-color: transparent;
+      }
+      form,
+      article,
+      dialog,
+      .empty,
+      .alert {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+      }
+      form,
+      dialog {
+        width: min(440px, 92vw);
+        padding: 24px;
+        color: inherit;
+      }
+      form {
+        margin: 12vh auto 0;
+      }
+      form input,
+      form button {
+        width: 100%;
+        margin-top: 12px;
+      }
+      dialog::backdrop {
+        background: #03060dd9;
+      }
+      dialog {
+        width: min(700px, 94vw);
+        max-height: 92dvh;
+        overflow: auto;
+      }
+      dialog img {
+        max-width: 100%;
+        max-height: 58dvh;
+        display: block;
+        margin: auto;
+        border-radius: 10px;
+      }
+      dialog p {
+        white-space: pre-line;
+        margin: 14px 0;
+        overflow-wrap: anywhere;
+        color: inherit;
+      }
+      #notice {
+        position: sticky;
+        top: 8px;
+        z-index: 2;
+        background: #22304a;
+        color: #fff;
+        padding: 12px;
+        border-radius: 12px;
+        margin: 12px 0;
+      }
+      #notice:empty {
+        display: none;
+      }
+      #counts,
+      .grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+      }
+      #counts {
+        grid-template-columns: repeat(5, 1fr);
+        margin-top: 26px;
+        gap: 10px;
+      }
+      #counts div {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      #counts strong {
+        display: block;
+        color: white;
+        font-size: 28px;
+      }
+      #counts div:first-child strong {
+        color: var(--orange);
+      }
+      .tools {
+        margin-bottom: 16px;
+      }
+      .tools > * {
+        flex: 1 1 190px;
+      }
+      article {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .photo {
+        display: block;
+        width: 100%;
+        aspect-ratio: 3/2;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        overflow: hidden;
+      }
+      .photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.25s;
+      }
+      .photo:hover img {
+        transform: scale(1.035);
+      }
+      .info {
+        padding: 16px;
+        display: grid;
+        gap: 10px;
+        overflow-wrap: anywhere;
+      }
+      .info strong {
+        font-size: 18px;
+      }
+      .pill {
+        font-size: 12px;
+        font-weight: 600;
+        color: #c6d1e4;
+        padding: 4px 9px;
+        border-radius: 8px;
+        background: #23314a;
+      }
+      .green {
+        background: #163930;
+        color: #80ebbc;
+      }
+      .gold {
+        background: #403122;
+        color: #ffca81;
+      }
+      .blue {
+        background: #193154;
+        color: #9dcaff;
+      }
+      .red {
+        background: #462833;
+        color: #ffa5a1;
+      }
+      .actions {
+        margin-top: auto;
+        padding: 0 16px 16px;
+        font-size: 14px;
+      }
+      .empty,
+      .alert {
+        padding: 16px;
+        grid-column: 1/-1;
+      }
+      .alert {
+        border-color: #83433b;
+        margin-bottom: 12px;
+      }
+      @media (max-width: 780px) {
+        #counts {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        #counts div:first-child {
+          grid-column: span 2;
+        }
+        #counts strong {
+          font-size: 22px;
+        }
+        #counts div {
+          padding: 10px 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div class="brand">Sunset Hunters Club</div>
+          <h1>Instagram · Фота дня</h1>
+        </div>
+        <div id="session" hidden>
+          <div class="row"><button id="refresh">Абнавіць</button><button id="logout">Выйсці</button></div>
+        </div>
+      </header>
+      <div id="notice" role="status"></div>
+      <form id="login">
+        <label for="key">Ключ доступу да мадэрацыі</label
+        ><input id="key" type="password" required autocomplete="current-password" /><button class="primary">
+          Увайсці
+        </button>
+      </form>
+      <section id="dashboard" hidden>
+        <div id="counts"></div>
+        <h2>Патрабуюць дзеяння</h2>
+        <div id="removals"></div>
+        <div id="tasks" class="grid"></div>
+        <h2>Усе пераможцы</h2>
+        <div class="tools">
+          <input type="search" id="query" placeholder="Пошук па аўтары" aria-label="Пошук па аўтары" />
+          <select id="consent" aria-label="Дазвол"></select
+          ><select id="collab" aria-label="Калабарацыя"></select
+          ><select id="state" aria-label="Публікацыя"></select>
+        </div>
+        <div id="gallery" class="grid"></div>
+      </section>
+    </main>
+    <dialog id="modal">
+      <img id="preview" alt="Фота дня" />
+      <p id="caption"></p>
+      <div class="row">
+        <button id="confirm" class="primary">Апублікаваць зараз</button><button id="close">Закрыць</button>
+      </div>
+    </dialog>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

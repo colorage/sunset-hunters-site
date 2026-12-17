@@ -37,3 +37,10 @@ storage, or local storage when "remember" is ticked. Metric definitions are on t
 To preview locally against a stub, serve this folder and open
 `http://localhost:<port>/stats/?api=http://localhost:<stub-port>/admin-stats` (the `api`
 override works only on localhost).
+
+## Instagram moderation
+
+Serve `/insta/` over HTTP. The page uses the separate `INSTA_ADMIN_SECRET`
+in session storage. Deploy the companion app migration and Edge Functions
+as described in the app's `docs/instagram-publication.md` before using it.
+Run `node --test insta/*.test.mjs` for the status rules.
