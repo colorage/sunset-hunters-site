@@ -82,7 +82,7 @@ function logout() {
   data = null;
   edits.clear();
   phraseEdits.clear();
-  for (const id of ['alerts', 'counts', 'week', 'history', 'replies', 'phrases', 'next-countries', 'used-countries'])
+  for (const id of ['alerts', 'counts', 'week', 'history', 'replies', 'phrases', 'next-countries', 'used-countries', 'next-cities', 'used-cities'])
     $(id).replaceChildren();
   $('session').hidden = $('dashboard').hidden = true;
   $('login').hidden = false;
@@ -450,15 +450,18 @@ function phrases() {
   );
 }
 
+const millions = (n) => (n >= 1e9 ? (n / 1e9).toFixed(2) + ' млрд' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' млн' : Math.round(n / 1e3) + ' тыс.');
+
+function queueItem(title, detail, action) {
+  const box = el('div', null, 'item');
+  const left = el('div');
+  left.append(el('strong', title), el('small', ' · ' + detail));
+  box.append(left, action);
+  return box;
+}
+
 function countries() {
-  const millions = (n) => (n >= 1e9 ? (n / 1e9).toFixed(2) + ' млрд' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' млн' : Math.round(n / 1e3) + ' тыс.');
-  const item = (title, detail, action) => {
-    const box = el('div', null, 'item');
-    const left = el('div');
-    left.append(el('strong', title), el('small', ' · ' + detail));
-    box.append(left, action);
-    return box;
-  };
+  const item = queueItem;
   const { next, used } = data.countries;
   $('next-countries').replaceChildren(
     ...(next.length
@@ -471,6 +474,25 @@ function countries() {
     ...(used.length
       ? used.map((c) => item(c.name, date(c.used_at), button('Вярнуць', () => run([{ action: 'country_restore', code: c.code }], c.name + ': вернута ў чаргу'))))
       : [el('p', 'Пакуль ніводнай.', 'muted')]),
+  );
+}
+
+function cities() {
+  if (!data.cities) return;
+  const { next, used } = data.cities;
+  $('next-cities').replaceChildren(
+    ...(next.length
+      ? next.map((c) =>
+          queueItem(c.city, `${c.country} · ${millions(c.population)}`,
+            button('Прапусціць', () => run([{ action: 'city_skip', key: c.key }], c.city + ': прапушчаны'))),
+        )
+      : [el('p', 'Гарадоў без фота не засталося.', 'muted')]),
+  );
+  $('used-cities').replaceChildren(
+    ...(used.length
+      ? used.map((c) => queueItem(c.city, `${c.country} · ${date(c.used_at)}`,
+          button('Вярнуць', () => run([{ action: 'city_restore', key: c.key }], c.city + ': вернуты ў чаргу'))))
+      : [el('p', 'Пакуль ніводнага.', 'muted')]),
   );
 }
 
@@ -497,6 +519,7 @@ function render() {
   replies();
   phrases();
   countries();
+  cities();
   settings();
 }
 

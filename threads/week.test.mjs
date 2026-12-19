@@ -48,6 +48,7 @@ test('notes explain blocked drafts and uncertain failures', () => {
   assert.equal(postNote(post({ error: 'github: GitHub HTTP 401' })), 'GitHub: GitHub HTTP 401');
   assert.equal(sourceNote(post({ kind: 'tuesday', source: { country_name: 'China' } })), 'Краіна: China');
   assert.equal(sourceNote(post({ kind: 'thursday', source: { tag: 'spots' } })), 'Тэг: 📍 spots');
+  assert.equal(sourceNote(post({ kind: 'friday', source: { city: 'Lagos', country_name: 'Nigeria' } })), 'Горад: Lagos, Nigeria');
   assert.equal(sourceNote(post({ kind: 'saturday', source: { commits: ['a'], composer: 'openai' } })), 'Камітаў з навінкамі: 1');
   assert.equal(
     sourceNote(post({ kind: 'saturday', source: { commits: ['a', 'b'], composer: 'list', compose_error: 'OpenAI HTTP 429' } })),

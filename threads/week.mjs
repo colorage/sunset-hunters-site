@@ -26,7 +26,7 @@ export const HINTS = {
   tuesday: 'Шаблон з {country}: падстаўляецца самая населеная краіна без фота.',
   wednesday: 'Пытанне пра лепшы ўспамін і просьба паказаць апошні захад.',
   thursday: 'Факты не паўтараюцца. Тэгі чаргуюцца: sunset → sun → habits → spots.',
-  friday: 'Шаблон з {city}: падстаўляецца горад клуба з найбольшай колькасцю фота.',
+  friday: 'Шаблон з {city}: падстаўляецца найбуйнейшы горад свету, адкуль яшчэ няма фота.',
 };
 export const TAGS = { sunset: '🌅 sunset', sun: '☀️ sun', habits: '🌿 habits', spots: '📍 spots' };
 
@@ -134,7 +134,7 @@ export function actionsFor(post) {
 export function sourceNote(post) {
   const s = post.source || {};
   if (post.kind === 'tuesday' && s.country_name) return 'Краіна: ' + s.country_name;
-  if (post.kind === 'friday' && s.city) return 'Горад: ' + s.city;
+  if (post.kind === 'friday' && s.city) return 'Горад: ' + s.city + (s.country_name ? ', ' + s.country_name : '');
   if (post.kind === 'thursday' && s.tag) return 'Тэг: ' + (TAGS[s.tag] || s.tag);
   if (post.kind === 'saturday' && Array.isArray(s.commits)) {
     const count = 'Камітаў з навінкамі: ' + s.commits.length;
