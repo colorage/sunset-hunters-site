@@ -131,10 +131,16 @@ export function actionsFor(post) {
   return [];
 }
 
+// The Threads topic ("Community or topic" in the app) the post is published with.
+function topicNote(post) {
+  if (post.source?.topic_error) return '. Threads не прыняў тэму, пост выйшаў без яе';
+  return post.topic ? '. Тэма ў Threads: ' + post.topic : '';
+}
+
 export function sourceNote(post) {
   const s = post.source || {};
-  if (post.kind === 'tuesday' && s.country_name) return 'Краіна: ' + s.country_name;
-  if (post.kind === 'friday' && s.city) return 'Горад: ' + s.city + (s.country_name ? ', ' + s.country_name : '');
+  if (post.kind === 'tuesday' && s.country_name) return 'Краіна: ' + s.country_name + topicNote(post);
+  if (post.kind === 'friday' && s.city) return 'Горад: ' + s.city + (s.country_name ? ', ' + s.country_name : '') + topicNote(post);
   if (post.kind === 'thursday' && s.tag) return 'Тэг: ' + (TAGS[s.tag] || s.tag);
   if (post.kind === 'saturday' && Array.isArray(s.commits)) {
     const count = 'Камітаў з навінкамі: ' + s.commits.length;
