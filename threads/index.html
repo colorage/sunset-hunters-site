@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="be">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Threads · Sunset Hunters Club</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :root {
+        color-scheme: dark;
+        --line: #26334a;
+        --panel: #101828;
+        --muted: #a9b5ca;
+        --orange: #ffab76;
+      }
+      body {
+        margin: 0;
+        color: #f3efe9;
+        font: 15px/1.5 system-ui;
+        background: radial-gradient(ellipse 75% 400px at 50% 0, #192b47, transparent), #070b16;
+        min-height: 100vh;
+      }
+      main {
+        max-width: 1320px;
+        padding: 32px clamp(16px, 4vw, 48px) 80px;
+        margin: auto;
+      }
+      header,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      header {
+        justify-content: space-between;
+      }
+      .brand {
+        font-size: 12px;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--orange);
+        font-weight: 750;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 38px);
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font-size: 22px;
+        margin: 40px 0 14px;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      p,
+      time,
+      small,
+      .muted {
+        color: var(--muted);
+      }
+      a {
+        color: var(--orange);
+        overflow-wrap: anywhere;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+        padding: 9px 12px;
+        border: 1px solid #344562;
+        border-radius: 10px;
+        background: #172339;
+        max-width: 100%;
+        min-width: 0;
+      }
+      textarea {
+        width: 100%;
+        resize: vertical;
+        line-height: 1.45;
+      }
+      input[type='checkbox'] {
+        width: 18px;
+        height: 18px;
+        accent-color: #ff985b;
+        padding: 0;
+      }
+      button {
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--orange);
+      }
+      button:disabled {
+        opacity: 0.52;
+        cursor: default;
+      }
+      button[aria-pressed='true'] {
+        border-color: var(--orange);
+        background: #2b2231;
+      }
+      .primary {
+        background: #ff985b;
+        color: #231408;
+        border-color: transparent;
+      }
+      .danger {
+        color: #ffa5a1;
+      }
+      #login,
+      article,
+      dialog,
+      .panel,
+      .alert {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+      }
+      #login {
+        width: min(440px, 92vw);
+        padding: 24px;
+        margin: 12vh auto 0;
+      }
+      #login input,
+      #login button {
+        width: 100%;
+        margin-top: 12px;
+      }
+      dialog {
+        width: min(620px, 94vw);
+        max-height: 92dvh;
+        overflow: auto;
+        padding: 24px;
+        color: inherit;
+      }
+      dialog::backdrop {
+        background: #03060dd9;
+      }
+      dialog pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font: inherit;
+        background: #0b1220;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        margin: 14px 0;
+      }
+      #notice {
+        position: sticky;
+        top: 8px;
+        z-index: 2;
+        background: #22304a;
+        color: #fff;
+        padding: 12px;
+        border-radius: 12px;
+        margin: 12px 0;
+        white-space: pre-line;
+      }
+      #notice:empty {
+        display: none;
+      }
+      #counts {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        margin-top: 26px;
+        gap: 10px;
+      }
+      #counts div {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 16px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      #counts strong {
+        display: block;
+        color: white;
+        font-size: 24px;
+        overflow-wrap: anywhere;
+      }
+      #counts div:first-child strong {
+        color: var(--orange);
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      }
+      article {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      article.today {
+        border-color: #7a5236;
+      }
+      .info {
+        padding: 16px;
+        display: grid;
+        gap: 10px;
+        overflow-wrap: anywhere;
+      }
+      .actions {
+        margin-top: auto;
+        padding: 0 16px 16px;
+        font-size: 14px;
+      }
+      .pill {
+        font-size: 12px;
+        font-weight: 600;
+        color: #c6d1e4;
+        padding: 4px 9px;
+        border-radius: 8px;
+        background: #23314a;
+        white-space: nowrap;
+      }
+      .green {
+        background: #163930;
+        color: #80ebbc;
+      }
+      .gold {
+        background: #403122;
+        color: #ffca81;
+      }
+      .blue {
+        background: #193154;
+        color: #9dcaff;
+      }
+      .red {
+        background: #462833;
+        color: #ffa5a1;
+      }
+      .note {
+        white-space: pre-line;
+        font-size: 14px;
+      }
+      .note.warn {
+        color: #ffca81;
+      }
+      .counter {
+        font-size: 12px;
+        text-align: right;
+        color: var(--muted);
+      }
+      .counter.over {
+        color: #ffa5a1;
+        font-weight: 700;
+      }
+      .poll {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .alert {
+        padding: 14px 16px;
+        margin-bottom: 10px;
+        border-color: #83433b;
+      }
+      .alert.soft {
+        border-color: #7a5236;
+      }
+      .panel {
+        padding: 18px;
+      }
+      .list {
+        display: grid;
+        gap: 8px;
+      }
+      .list.scroll {
+        max-height: min(640px, 75vh);
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .item {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: start;
+        padding: 12px 14px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+      }
+      .item .row {
+        justify-content: flex-end;
+      }
+      .item p {
+        color: inherit;
+      }
+      .tabs {
+        margin-bottom: 12px;
+      }
+      .settings {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+        align-items: end;
+      }
+      .settings label {
+        display: grid;
+        gap: 6px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .settings label.check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: inherit;
+      }
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      details summary {
+        cursor: pointer;
+        color: var(--muted);
+        margin: 10px 0;
+      }
+      @media (max-width: 780px) {
+        #counts {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        #counts div:first-child {
+          grid-column: span 2;
+        }
+        #counts strong {
+          font-size: 20px;
+        }
+        .split,
+        .item {
+          grid-template-columns: 1fr;
+        }
+        .item .row {
+          justify-content: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div class="brand">Sunset Hunters Club</div>
+          <h1>Threads · Аўтаматызацыя</h1>
+        </div>
+        <div id="session" class="row" hidden>
+          <button id="refresh">Абнавіць</button><button id="logout">Выйсці</button>
+        </div>
+      </header>
+      <div id="notice" role="status"></div>
+      <form id="login">
+        <label for="key">Ключ доступу да Threads</label
+        ><input id="key" type="password" required autocomplete="current-password" /><button class="primary">
+          Увайсці
+        </button>
+      </form>
+      <section id="dashboard" hidden>
+        <div id="alerts"></div>
+        <div id="counts"></div>
+
+        <h2>Тыдзень</h2>
+        <div id="week" class="grid"></div>
+        <details id="history-box">
+          <summary>Апошнія 7 дзён</summary>
+          <div id="history" class="list"></div>
+        </details>
+
+        <h2>Камплімэнты</h2>
+        <div class="row tabs">
+          <p id="compliment-summary"></p>
+          <select id="reply-filter" aria-label="Фільтр кампліментаў">
+            <option value="">Усе, акрамя прапушчаных</option>
+            <option value="sent">Адпраўленыя</option>
+            <option value="queued">У чарзе</option>
+            <option value="failed">Памылкі</option>
+            <option value="skipped">Прапушчаныя</option>
+          </select>
+        </div>
+        <div id="replies" class="list scroll"></div>
+
+        <h2>Фразы</h2>
+        <div id="phrase-tabs" class="row tabs" role="tablist"></div>
+        <div class="panel">
+          <p id="phrase-hint"></p>
+          <div class="row" style="margin-top: 10px; align-items: stretch">
+            <textarea id="phrase-text" rows="2" maxlength="480" placeholder="Новая фраза (англійскай)" style="flex: 1 1 320px"></textarea>
+            <select id="phrase-tag" aria-label="Тэг факту"></select>
+            <button id="phrase-add" class="primary">Дадаць</button>
+          </div>
+        </div>
+        <div id="phrases" class="list scroll" style="margin-top: 12px"></div>
+
+        <h2>Краіны для аўторка</h2>
+        <div class="split">
+          <div>
+            <h3>Наступныя па насельніцтве</h3>
+            <p style="margin: 4px 0 10px">Краіны без ніводнага бачнага фота. «Прапусціць» прыбірае краіну з чаргі.</p>
+            <div id="next-countries" class="list"></div>
+          </div>
+          <div>
+            <h3>Ужо былі або прапушчаныя</h3>
+            <div id="used-countries" class="list" style="margin-top: 10px"></div>
+          </div>
+        </div>
+
+        <h2>Налады</h2>
+        <div class="panel">
+          <div class="settings">
+            <label class="check"><input id="posts_enabled" type="checkbox" /> Аўтаматычныя допісы</label>
+            <label class="check"><input id="compliments_enabled" type="checkbox" /> Камплімэнты</label>
+            <label class="check"><input id="dry_run" type="checkbox" /> Тэставы рэжым (нічога не адпраўляць)</label>
+            <label>Час допісаў<select id="post_hour"></select></label>
+            <label>Пачатак кампліментаў<select id="compliment_hour"></select></label>
+            <label>Часавы пояс<input id="timezone" list="zones" autocomplete="off" /></label>
+            <label>Кампліментаў у дзень<input id="compliments_per_day" type="number" min="0" max="25" /></label>
+            <label>Пошук у Threads<input id="search_query" maxlength="100" /></label>
+            <button id="save-settings" class="primary">Захаваць налады</button>
+          </div>
+          <datalist id="zones">
+            <option value="Europe/Warsaw"></option>
+            <option value="Europe/Minsk"></option>
+            <option value="Europe/London"></option>
+            <option value="America/New_York"></option>
+            <option value="America/Los_Angeles"></option>
+            <option value="Asia/Tokyo"></option>
+            <option value="UTC"></option>
+          </datalist>
+        </div>
+
+        <h2>Падключэнне</h2>
+        <div class="panel">
+          <p id="account"></p>
+          <div class="row" style="margin-top: 12px">
+            <input id="token" type="password" autocomplete="off" placeholder="Доўгатэрміновы токен Threads" style="flex: 1 1 320px" />
+            <button id="connect" class="primary">Падключыць</button>
+          </div>
+          <p style="margin-top: 10px">
+            Токен правяраецца праз Threads і захоўваецца толькі на серверы. Сервер абнаўляе яго за два тыдні да заканчэння.
+          </p>
+        </div>
+      </section>
+    </main>
+    <dialog id="modal">
+      <h3 id="modal-title">Апублікаваць зараз?</h3>
+      <pre id="modal-text"></pre>
+      <p id="modal-poll"></p>
+      <div class="row" style="margin-top: 14px">
+        <button id="confirm" class="primary">Апублікаваць у Threads</button><button id="cancel">Скасаваць</button>
+      </div>
+    </dialog>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>

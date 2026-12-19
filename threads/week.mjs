@@ -1,0 +1,169 @@
+// Pure display rules for the /threads dashboard (tested in week.test.mjs).
+export const LIMIT = 500;
+export const PROD_API = 'https://jmanqrkidhlrdpxyzzno.supabase.co/functions/v1/threads';
+
+export const WEEKDAYS = ['Нядзеля', 'Панядзелак', 'Аўторак', 'Серада', 'Чацвер', 'Пятніца', 'Субота'];
+export const THEMES = {
+  monday: 'Наступная функцыя?',
+  tuesday: 'Краіна без фота',
+  wednesday: 'Лепшы ўспамін пра захад',
+  thursday: 'Цікавы факт',
+  friday: 'Лепшае месца ў горадзе',
+  saturday: 'Навінкі тыдня',
+  sunday: 'Навіны супольнасці',
+};
+export const KINDS = {
+  compliment: 'Камплімэнты',
+  monday: 'Пн · Функцыя',
+  tuesday: 'Аўт · Краіна',
+  wednesday: 'Ср · Успамін',
+  thursday: 'Чц · Факты',
+  friday: 'Пт · Горад',
+};
+export const HINTS = {
+  compliment: 'Кароткія англамоўныя камплімэнты для чужых фота. Без спасылак і @згадак.',
+  monday: 'Пытанне пра наступную функцыю. Апытанне задаецца ў картцы панядзелка.',
+  tuesday: 'Шаблон з {country}: падстаўляецца самая населеная краіна без фота.',
+  wednesday: 'Пытанне пра лепшы ўспамін і просьба паказаць апошні захад.',
+  thursday: 'Факты не паўтараюцца. Тэгі чаргуюцца: sunset → sun → habits → spots.',
+  friday: 'Шаблон з {city}: падстаўляецца горад клуба з найбольшай колькасцю фота.',
+};
+export const TAGS = { sunset: '🌅 sunset', sun: '☀️ sun', habits: '🌿 habits', spots: '📍 spots' };
+
+const POST_NOTES = {
+  no_facts: 'Неапублікаваныя факты скончыліся. Дадайце новыя ў «Фразах».',
+  no_phrases: 'Няма ўключаных фраз для гэтага дня.',
+  no_countries: 'Краіны без фота скончыліся.',
+  no_cities: 'Пакуль няма гарадоў з фота.',
+  too_long: 'Тэкст даўжэйшы за 500 сімвалаў.',
+  no_commits: 'За апошнія 7 дзён няма камітаў з навінкамі.',
+  dry_run: 'Тэставы рэжым: допіс не адпраўлены.',
+  interrupted: 'Публікацыя перарвалася. Праверце профіль у Threads перад паўторам.',
+  published_earlier: 'Допіс быў апублікаваны раней, спасылка невядомая.',
+};
+const REPLY_REASONS = {
+  not_sunset: 'Не захад',
+  moderation: 'Не прайшло мадэрацыю',
+  screen_error: 'Праверка недаступная',
+  no_phrase: 'Няма новага кампліменту для аўтара',
+  dry_run: 'Тэставы рэжым',
+  expired: 'Не паспелі адправіць',
+  interrupted: 'Перарвана',
+};
+const MESSAGES = {
+  dry_run: 'Уключаны тэставы рэжым. Выключыце яго ў «Наладах», каб публікаваць.',
+  not_connected: 'Спачатку падключыце акаўнт Threads.',
+  state: 'Стан допісу змяніўся. Праверце картку.',
+  no_text: 'Няма тэксту для публікацыі.',
+  threads: 'Threads не прыняў допіс. Падрабязнасці ў картцы.',
+  github: 'Не ўдалося атрымаць каміты з GitHub.',
+  no_github: 'На серверы не зададзены THREADS_GITHUB_TOKEN.',
+  token: 'Threads не прыняў токен.',
+  duplicate: 'Такая фраза ўжо ёсць.',
+  text: 'Тэкст пусты або даўжэйшы за ліміт.',
+  poll: 'Апытанне: 2–4 розныя варыянты па 1–25 сімвалаў.',
+  placeholder: 'Шаблон павінен змяшчаць {country} або {city}.',
+  tag: 'Абярыце тэг факту.',
+  link: 'У кампліментах нельга спасылкі і @згадкі.',
+  timezone: 'Невядомы часавы пояс.',
+  day: 'Гэты дзень нельга змяніць.',
+};
+
+// Threads counts characters (code points), like the server.
+export const count = (text) => [...String(text ?? '')].length;
+
+export function pollOptions(values) {
+  const filled = values.map((v) => String(v ?? '').trim()).filter(Boolean);
+  if (!filled.length) return { ok: true, options: null };
+  if (filled.length < 2 || filled.length > 4 || filled.some((v) => count(v) > 25)) return { ok: false };
+  if (new Set(filled.map((v) => v.toLowerCase())).size !== filled.length) return { ok: false };
+  return { ok: true, options: filled };
+}
+
+export function formatDay(day) {
+  const [y, m, d] = day.split('-');
+  return `${WEEKDAYS[new Date(Date.UTC(+y, m - 1, +d)).getUTCDay()]}, ${d}.${m}`;
+}
+export const hourLabel = (h) => String(h).padStart(2, '0') + ':00';
+
+export function postBadge(post, settings) {
+  switch (post.status) {
+    case 'published':
+      return ['Апублікавана', 'green'];
+    case 'publishing':
+      return ['Публікуецца', 'blue'];
+    case 'skipped':
+      return ['Прапушчана', ''];
+    case 'failed':
+      return ['Памылка', 'red'];
+    case 'blocked':
+      return ['Няма зместу', 'red'];
+    case 'missed':
+      return post.error === 'dry_run' ? ['Тэставы рэжым', 'gold'] : ['Не апублікавана', ''];
+    default:
+      if (post.kind === 'saturday') return ['Чакае вашай публікацыі', 'gold'];
+      if (!settings.posts_enabled) return ['Аўтапублікацыя выключана', 'gold'];
+      return ['Запланавана · ' + hourLabel(settings.post_hour), 'blue'];
+  }
+}
+
+export function postNote(post) {
+  if (!post.error) return post.status === 'failed' && post.container_id ? POST_NOTES.interrupted : '';
+  if (POST_NOTES[post.error]) return POST_NOTES[post.error];
+  const detail = post.error.startsWith('github: ') ? 'GitHub: ' + post.error.slice(8) : 'Threads: ' + post.error;
+  return post.status === 'failed' && post.container_id
+    ? detail + '\nВынік не пацверджаны. Праверце профіль у Threads перад паўторам.'
+    : detail;
+}
+
+// Which buttons a card offers in its current state.
+export function actionsFor(post) {
+  if (['draft', 'blocked', 'failed'].includes(post.status)) {
+    return [
+      'save',
+      post.kind === 'saturday' ? 'refresh_repo' : 'regenerate',
+      'skip',
+      ...(post.status === 'blocked' && !post.text ? [] : ['publish']),
+    ];
+  }
+  if (post.status === 'skipped') return ['save', 'restore'];
+  if (post.status === 'missed') return post.kind === 'saturday' ? ['refresh_repo', 'publish'] : ['publish'];
+  return [];
+}
+
+export function sourceNote(post) {
+  const s = post.source || {};
+  if (post.kind === 'tuesday' && s.country_name) return 'Краіна: ' + s.country_name;
+  if (post.kind === 'friday' && s.city) return 'Горад: ' + s.city;
+  if (post.kind === 'thursday' && s.tag) return 'Тэг: ' + (TAGS[s.tag] || s.tag);
+  if (post.kind === 'saturday' && Array.isArray(s.commits)) return 'Камітаў з навінкамі: ' + s.commits.length;
+  if (post.kind === 'sunday') return 'Лічбы абнаўляюцца ў момант публікацыі.';
+  return '';
+}
+
+export function replyBadge(reply) {
+  switch (reply.status) {
+    case 'sent':
+      return ['Адпраўлена', 'green'];
+    case 'queued':
+      return ['У чарзе', 'blue'];
+    case 'sending':
+      return ['Адпраўляецца', 'blue'];
+    case 'failed':
+      return ['Памылка', 'red'];
+    default:
+      return [REPLY_REASONS[reply.error] || 'Прапушчана', ''];
+  }
+}
+
+export function message(code, status) {
+  if (status === 401) return 'Няправільны ключ доступу';
+  return MESSAGES[code] || 'Не ўдалося выканаць дзеянне. Паспрабуйце яшчэ раз.';
+}
+
+// A local preview may point at a stub: /threads/?api=http://localhost:8787/threads
+export function apiFrom(location) {
+  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const override = local && new URLSearchParams(location.search).get('api');
+  return override && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(override) ? override : PROD_API;
+}

@@ -44,3 +44,19 @@ Serve `/insta/` over HTTP. The page uses the separate `INSTA_ADMIN_SECRET`
 in session storage. Deploy the companion app migration and Edge Functions
 as described in the app's `docs/instagram-publication.md` before using it.
 Run `node --test insta/*.test.mjs` for the status rules.
+
+## Threads automation (`/threads`)
+
+`threads/index.html` is a private, `noindex` dashboard for the club's Threads account. It shows
+the rolling week of text posts (Mon next feature, Tue country without photos, Wed best sunset
+memory, Thu fact, Fri best spot in a city, Sat new features, Sun community update). Each one can
+be edited, regenerated, skipped or published now. Saturday publishes only with the Publish button.
+The page also shows the daily compliments on other people's sunset photos, the editable phrase
+library, the Tuesday country queue and the schedule settings. It holds no data itself: it calls
+the `threads` Edge Function (app repository, `supabase/functions/threads`, see
+`docs/threads-automation.md`) with the separate `THREADS_ADMIN_SECRET`, kept in session storage.
+The Threads token is pasted once under «Падключэнне» and stays on the server.
+
+To preview locally, serve this folder and open
+`http://localhost:<port>/threads/?api=http://localhost:<stub-port>/threads` (the `api` override
+works only on localhost). Run `node --test threads/*.test.mjs` for the display rules.
