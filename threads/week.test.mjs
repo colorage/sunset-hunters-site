@@ -48,6 +48,11 @@ test('notes explain blocked drafts and uncertain failures', () => {
   assert.equal(postNote(post({ error: 'github: GitHub HTTP 401' })), 'GitHub: GitHub HTTP 401');
   assert.equal(sourceNote(post({ kind: 'tuesday', source: { country_name: 'China' } })), 'Краіна: China');
   assert.equal(sourceNote(post({ kind: 'thursday', source: { tag: 'spots' } })), 'Тэг: 📍 spots');
+  assert.equal(sourceNote(post({ kind: 'saturday', source: { commits: ['a'], composer: 'openai' } })), 'Камітаў з навінкамі: 1');
+  assert.equal(
+    sourceNote(post({ kind: 'saturday', source: { commits: ['a', 'b'], composer: 'list', compose_error: 'OpenAI HTTP 429' } })),
+    'Камітаў з навінкамі: 2. Тэкст — проста спіс камітаў (OpenAI: OpenAI HTTP 429), адрэдагуйце перад публікацыяй.',
+  );
   assert.deepEqual(replyBadge({ status: 'skipped', error: 'not_sunset' }), ['Не захад', '']);
   assert.deepEqual(replyBadge({ status: 'sent' }), ['Адпраўлена', 'green']);
   assert.equal(message('anything', 401), 'Няправільны ключ доступу');

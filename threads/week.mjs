@@ -136,7 +136,11 @@ export function sourceNote(post) {
   if (post.kind === 'tuesday' && s.country_name) return 'Краіна: ' + s.country_name;
   if (post.kind === 'friday' && s.city) return 'Горад: ' + s.city;
   if (post.kind === 'thursday' && s.tag) return 'Тэг: ' + (TAGS[s.tag] || s.tag);
-  if (post.kind === 'saturday' && Array.isArray(s.commits)) return 'Камітаў з навінкамі: ' + s.commits.length;
+  if (post.kind === 'saturday' && Array.isArray(s.commits)) {
+    const count = 'Камітаў з навінкамі: ' + s.commits.length;
+    if (s.composer !== 'list') return count;
+    return count + '. Тэкст — проста спіс камітаў' + (s.compose_error ? ' (OpenAI: ' + s.compose_error + ')' : '') + ', адрэдагуйце перад публікацыяй.';
+  }
   if (post.kind === 'sunday') return 'Лічбы абнаўляюцца ў момант публікацыі.';
   return '';
 }
