@@ -12,7 +12,7 @@
       background: radial-gradient(ellipse at top, #3a245a, #151023 72%); color: #fff6ec;
       font: 16px/1.5 system-ui, sans-serif; }
     main { width: min(100%, 440px); background: #261b3b; padding: 30px; border-radius: 26px; }
-    h1 { margin: 0 0 10px; font-size: clamp(26px, 7vw, 37px); line-height: 1.15; }
+    h1 { margin: 0 0 10px; font-size: clamp(26px, 7vw, 37px); line-height: 1.15; overflow-wrap: anywhere; }
     p { margin: 12px 0 18px; color: #ead9f2; }
     a, button { font: inherit; border: 0; cursor: pointer; }
     .primary, .store { display: block; padding: 12px 15px; border-radius: 18px; text-align: center; font-weight: 650; }
@@ -20,7 +20,9 @@
     .stores { display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); margin: 14px 0; }
     .store, button { color: #fff6ec; background: #49365e; }
     button { padding: 10px; border-radius: 12px; }
-    code { display: block; margin: 9px 0; overflow-wrap: anywhere; user-select: all; }
+    .name { color: #ffad68; font-weight: 650; overflow-wrap: anywhere; }
+    .copy { display: flex; align-items: center; gap: 10px; margin: 9px 0; }
+    .copy code { flex: 1; font: 650 18px/1.3 system-ui, sans-serif; user-select: all; overflow-wrap: anywhere; }
     [hidden] { display: none; }
     .heading { color: #ffad68; font-weight: 650; margin: 0 0 10px; }
   </style>
@@ -28,15 +30,27 @@
 <body>
   <main>
     <p class="heading">Sunset Hunters Club</p>
-    <h1>Chase the next sunset together</h1>
-    <p id="missing">Open a friend’s invitation to get their code.</p>
+    <h1 id="title">Chase the next sunset together</h1>
+    <p id="missing">Ask your friend for their hunter name and enter it under “Who invited you?” when you sign up.</p>
     <section id="invite" hidden>
-      <p>Open the app and create your account to join through this invitation.</p>
-      <a class="primary" id="open-app" href="sunsethunters://invite">Open Sunset Hunters Club</a>
-      <p>Installing for the first time? Copy the code before you download, then paste it when choosing your hunter name.</p>
-      <code id="code"></code>
-      <button id="copy" type="button">Copy invite code</button>
+      <p>Install the app and create your account. When you pick your hunter name, enter <span class="name"></span> under “Who invited you?”.</p>
+      <div class="copy">
+        <code class="name"></code>
+        <button id="copy" type="button">Copy name</button>
+      </div>
       <span id="feedback" role="status"></span>
+      <p>Already installed? Open the app and the name is filled in for you.</p>
+      <a class="primary" id="open-app" href="sunsethunters://invite">Open Sunset Hunters Club</a>
+    </section>
+    <section id="legacy" hidden>
+      <p>Open the app and create your account to join through this invitation.</p>
+      <a class="primary" id="open-app-legacy" href="sunsethunters://invite">Open Sunset Hunters Club</a>
+      <p>Installing for the first time? Copy the code before you download, then paste it under “Invite code” when you pick your hunter name. If the app asks “Who invited you?” instead, enter your friend’s hunter name.</p>
+      <div class="copy">
+        <code id="legacy-code"></code>
+        <button id="copy-legacy" type="button">Copy invite code</button>
+      </div>
+      <span id="feedback-legacy" role="status"></span>
     </section>
     <div class="stores">
       <a class="store" href="https://apps.apple.com/app/id6755496827">App Store</a>
@@ -44,21 +58,36 @@
     </div>
   </main>
   <script>
-    const code = new URLSearchParams(location.search).get('invite') ?? '';
-    if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)) {
-      document.getElementById('missing').hidden = true;
-      document.getElementById('invite').hidden = false;
-      document.getElementById('code').textContent = code;
-      document.getElementById('open-app').href = `sunsethunters://invite?invite=${encodeURIComponent(code)}`;
-      document.getElementById('copy').addEventListener('click', async () => {
-        const feedback = document.getElementById('feedback');
+    const params = new URLSearchParams(location.search);
+    const copyOnClick = (buttonId, feedbackId, value, fallback) => {
+      document.getElementById(buttonId).addEventListener('click', async () => {
+        const feedback = document.getElementById(feedbackId);
         try {
-          await navigator.clipboard.writeText(code);
+          await navigator.clipboard.writeText(value);
           feedback.textContent = 'Copied.';
         } catch {
-          feedback.textContent = 'Select the code above to copy it.';
+          feedback.textContent = fallback;
         }
       });
+    };
+    // Same rule as the app's validateNickname: 2–30 letters, numbers, spaces, underscores or hyphens.
+    const name = (params.get('from') ?? '').trim();
+    // One-time codes shared by app versions up to 1.17.1, which still ask for a pasted code.
+    const code = params.get('invite') ?? '';
+    if (/^[\p{L}\p{M}\p{N} _-]{2,30}$/u.test(name)) {
+      document.title = `${name} invited you to Sunset Hunters Club`;
+      document.getElementById('title').textContent = `${name} invited you`;
+      document.getElementById('missing').hidden = true;
+      document.getElementById('invite').hidden = false;
+      document.querySelectorAll('.name').forEach(node => { node.textContent = name; });
+      document.getElementById('open-app').href = `sunsethunters://invite?from=${encodeURIComponent(name)}`;
+      copyOnClick('copy', 'feedback', name, 'Select the name above to copy it.');
+    } else if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)) {
+      document.getElementById('missing').hidden = true;
+      document.getElementById('legacy').hidden = false;
+      document.getElementById('legacy-code').textContent = code;
+      document.getElementById('open-app-legacy').href = `sunsethunters://invite?invite=${encodeURIComponent(code)}`;
+      copyOnClick('copy-legacy', 'feedback-legacy', code, 'Select the code above to copy it.');
     }
   </script>
 </body>
