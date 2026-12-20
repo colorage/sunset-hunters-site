@@ -51,6 +51,8 @@ Run `node --test insta/*.test.mjs` for the status rules.
 the rolling week of text posts (Mon next feature, Tue country without photos, Wed best sunset
 memory, Thu fact, Fri best spot in a city, Sat new features, Sun community update). Each one can
 be edited, regenerated, skipped or published now. Saturday publishes only with the Publish button.
+The header switches the interface between Беларуская and English. The browser remembers the
+choice locally. Switching languages preserves drafts and never translates posts or replies.
 The daily search prepares photo cards with the author, original post, and proposed compliment.
 «Даслаць» publishes that reply immediately. «Прапусціць» dismisses it. Unsent previews expire
 at midnight. «Шукаць зараз» runs the search before the first batch is ready. A club-only result

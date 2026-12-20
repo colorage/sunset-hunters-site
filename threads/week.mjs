@@ -1,75 +1,77 @@
+import { t } from './i18n.mjs';
+
 // Pure display rules for the /threads dashboard (tested in week.test.mjs).
 export const LIMIT = 500;
 export const PROD_API = 'https://jmanqrkidhlrdpxyzzno.supabase.co/functions/v1/threads';
 
-export const WEEKDAYS = ['Нядзеля', 'Панядзелак', 'Аўторак', 'Серада', 'Чацвер', 'Пятніца', 'Субота'];
+export const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 export const THEMES = {
-  monday: 'Наступная функцыя?',
-  tuesday: 'Краіна без фота',
-  wednesday: 'Лепшы ўспамін пра захад',
-  thursday: 'Цікавы факт',
-  friday: 'Лепшае месца ў горадзе',
-  saturday: 'Навінкі тыдня',
-  sunday: 'Навіны супольнасці',
+  monday: 'featureTheme',
+  tuesday: 'countryTheme',
+  wednesday: 'memoryTheme',
+  thursday: 'factTheme',
+  friday: 'cityTheme',
+  saturday: 'newsTheme',
+  sunday: 'communityTheme',
 };
 export const KINDS = {
-  compliment: 'Камплімэнты',
-  monday: 'Пн · Функцыя',
-  tuesday: 'Аўт · Краіна',
-  wednesday: 'Ср · Успамін',
-  thursday: 'Чц · Факты',
-  friday: 'Пт · Горад',
+  compliment: 'compliments',
+  monday: 'featureTab',
+  tuesday: 'countryTab',
+  wednesday: 'memoryTab',
+  thursday: 'factTab',
+  friday: 'cityTab',
 };
 export const HINTS = {
-  compliment: 'Камплімэнты пад чужымі фота, як пішуць людзі: 1–3 англійскія словы, можна з адным эмодзі (Stunning 😍). Без спасылак і @згадак.',
-  monday: 'Пытанне пра наступную функцыю. Апытанне задаецца ў картцы панядзелка.',
-  tuesday: 'Шаблон з {country}: падстаўляецца самая населеная краіна без фота.',
-  wednesday: 'Пытанне пра лепшы ўспамін і просьба паказаць апошні захад.',
-  thursday: 'Факты не паўтараюцца. Тэгі чаргуюцца: sunset → sun → habits → spots.',
-  friday: 'Шаблон з {city}: падстаўляецца найбуйнейшы горад свету, адкуль яшчэ няма фота.',
+  compliment: 'complimentHint',
+  monday: 'featureHint',
+  tuesday: 'countryHint',
+  wednesday: 'memoryHint',
+  thursday: 'factHint',
+  friday: 'cityHint',
 };
 export const TAGS = { sunset: '🌅 sunset', sun: '☀️ sun', habits: '🌿 habits', spots: '📍 spots' };
 
 const POST_NOTES = {
-  no_facts: 'Неапублікаваныя факты скончыліся. Дадайце новыя ў «Фразах».',
-  no_phrases: 'Няма ўключаных фраз для гэтага дня.',
-  no_countries: 'Краіны без фота скончыліся.',
-  no_cities: 'Пакуль няма гарадоў з фота.',
-  too_long: 'Тэкст даўжэйшы за 500 сімвалаў.',
-  no_commits: 'За апошнія 7 дзён няма камітаў з навінкамі.',
-  dry_run: 'Тэставы рэжым: допіс не адпраўлены.',
-  interrupted: 'Публікацыя перарвалася. Праверце профіль у Threads перад паўторам.',
-  published_earlier: 'Допіс быў апублікаваны раней, спасылка невядомая.',
+  no_facts: 'noFacts',
+  no_phrases: 'noPhrases',
+  no_countries: 'noCountries',
+  no_cities: 'noCities',
+  too_long: 'tooLong',
+  no_commits: 'noCommits',
+  dry_run: 'postTest',
+  interrupted: 'interruptedPost',
+  published_earlier: 'alreadyPublished',
 };
 const REPLY_REASONS = {
-  not_sunset: 'Не захад',
-  moderation: 'Не прайшло мадэрацыю',
-  screen_error: 'Праверка недаступная',
-  no_phrase: 'Няма новага кампліменту для аўтара',
-  dry_run: 'Тэставы рэжым',
-  manual: 'Прапушчана',
-  expired: 'Час скончыўся',
-  interrupted: 'Перарвана',
+  not_sunset: 'notSunset',
+  moderation: 'moderation',
+  screen_error: 'noScreen',
+  no_phrase: 'noPhrase',
+  dry_run: 'testMode',
+  manual: 'skipStatus',
+  expired: 'expired',
+  interrupted: 'interrupted',
 };
 const MESSAGES = {
-  dry_run: 'Уключаны тэставы рэжым. Выключыце яго ў «Наладах», каб публікаваць.',
-  paused: 'Праверце, ці ўключаныя камплімэнты і ці зададзены дзённы ліміт.',
-  search: 'Не ўдалося выканаць пошук у Threads.',
-  not_connected: 'Спачатку падключыце акаўнт Threads.',
-  state: 'Стан допісу змяніўся. Праверце картку.',
-  no_text: 'Няма тэксту для публікацыі.',
-  threads: 'Threads не прыняў допіс. Падрабязнасці ў картцы.',
-  github: 'Не ўдалося атрымаць каміты з GitHub.',
-  no_github: 'На серверы не зададзены THREADS_GITHUB_TOKEN.',
-  token: 'Threads не прыняў токен.',
-  duplicate: 'Такая фраза ўжо ёсць.',
-  text: 'Тэкст пусты або даўжэйшы за ліміт.',
-  poll: 'Апытанне: 2–4 розныя варыянты па 1–25 сімвалаў.',
-  placeholder: 'Шаблон павінен змяшчаць {country} або {city}.',
-  tag: 'Абярыце тэг факту.',
-  link: 'У кампліментах нельга спасылкі і @згадкі.',
-  timezone: 'Невядомы часавы пояс.',
-  day: 'Гэты дзень нельга змяніць.',
+  dry_run: 'testModeError',
+  paused: 'pausedError',
+  search: 'searchError',
+  not_connected: 'connectFirst',
+  state: 'changed',
+  no_text: 'noText',
+  threads: 'threadsError',
+  github: 'githubError',
+  no_github: 'missingGithub',
+  token: 'tokenError',
+  duplicate: 'duplicate',
+  text: 'textError',
+  poll: 'pollError',
+  placeholder: 'placeholderError',
+  tag: 'tagError',
+  link: 'linkError',
+  timezone: 'timezoneError',
+  day: 'dayError',
 };
 
 // Threads counts characters (code points), like the server.
@@ -85,37 +87,38 @@ export function pollOptions(values) {
 
 export function formatDay(day) {
   const [y, m, d] = day.split('-');
-  return `${WEEKDAYS[new Date(Date.UTC(+y, m - 1, +d)).getUTCDay()]}, ${d}.${m}`;
+  const weekday = WEEKDAYS[new Date(Date.UTC(+y, m - 1, +d)).getUTCDay()];
+  return `${t(weekday)}, ${d}.${m}`;
 }
 export const hourLabel = (h) => String(h).padStart(2, '0') + ':00';
 
 export function postBadge(post, settings) {
   switch (post.status) {
     case 'published':
-      return ['Апублікавана', 'green'];
+      return [t('published'), 'green'];
     case 'publishing':
-      return ['Публікуецца', 'blue'];
+      return [t('publishing'), 'blue'];
     case 'skipped':
-      return ['Прапушчана', ''];
+      return [t('skipStatus'), ''];
     case 'failed':
-      return ['Памылка', 'red'];
+      return [t('error'), 'red'];
     case 'blocked':
-      return ['Няма зместу', 'red'];
+      return [t('blocked'), 'red'];
     case 'missed':
-      return post.error === 'dry_run' ? ['Тэставы рэжым', 'gold'] : ['Не апублікавана', ''];
+      return post.error === 'dry_run' ? [t('testMode'), 'gold'] : [t('missed'), ''];
     default:
-      if (post.kind === 'saturday') return ['Чакае вашай публікацыі', 'gold'];
-      if (!settings.posts_enabled) return ['Аўтапублікацыя выключана', 'gold'];
-      return ['Запланавана · ' + hourLabel(settings.post_hour), 'blue'];
+      if (post.kind === 'saturday') return [t('publishManually'), 'gold'];
+      if (!settings.posts_enabled) return [t('autoOff'), 'gold'];
+      return [t('scheduled') + hourLabel(settings.post_hour), 'blue'];
   }
 }
 
 export function postNote(post) {
-  if (!post.error) return post.status === 'failed' && post.container_id ? POST_NOTES.interrupted : '';
-  if (POST_NOTES[post.error]) return POST_NOTES[post.error];
+  if (!post.error) return post.status === 'failed' && post.container_id ? t(POST_NOTES.interrupted) : '';
+  if (POST_NOTES[post.error]) return t(POST_NOTES[post.error]);
   const detail = post.error.startsWith('github: ') ? 'GitHub: ' + post.error.slice(8) : 'Threads: ' + post.error;
   return post.status === 'failed' && post.container_id
-    ? detail + '\nВынік не пацверджаны. Праверце профіль у Threads перад паўторам.'
+    ? detail + t('uncertain')
     : detail;
 }
 
@@ -136,21 +139,21 @@ export function actionsFor(post) {
 
 // The Threads topic ("Community or topic" in the app) the post is published with.
 function topicNote(post) {
-  if (post.source?.topic_error) return '. Threads не прыняў тэму, пост выйшаў без яе';
-  return post.topic ? '. Тэма ў Threads: ' + post.topic : '';
+  if (post.source?.topic_error) return t('topicError');
+  return post.topic ? t('topic') + post.topic : '';
 }
 
 export function sourceNote(post) {
   const s = post.source || {};
-  if (post.kind === 'tuesday' && s.country_name) return 'Краіна: ' + s.country_name + topicNote(post);
-  if (post.kind === 'friday' && s.city) return 'Горад: ' + s.city + (s.country_name ? ', ' + s.country_name : '') + topicNote(post);
-  if (post.kind === 'thursday' && s.tag) return 'Тэг: ' + (TAGS[s.tag] || s.tag);
+  if (post.kind === 'tuesday' && s.country_name) return t('country') + s.country_name + topicNote(post);
+  if (post.kind === 'friday' && s.city) return t('city') + s.city + (s.country_name ? ', ' + s.country_name : '') + topicNote(post);
+  if (post.kind === 'thursday' && s.tag) return t('tagLabel') + (TAGS[s.tag] || s.tag);
   if (post.kind === 'saturday' && Array.isArray(s.commits)) {
-    const count = 'Камітаў з навінкамі: ' + s.commits.length;
+    const count = t('commitCount') + s.commits.length;
     if (s.composer !== 'list') return count;
-    return count + '. Тэкст — проста спіс камітаў' + (s.compose_error ? ' (OpenAI: ' + s.compose_error + ')' : '') + ', адрэдагуйце перад публікацыяй.';
+    return count + t('commitList') + (s.compose_error ? ' (OpenAI: ' + s.compose_error + ')' : '') + t('editBefore');
   }
-  if (post.kind === 'sunday') return 'Лічбы абнаўляюцца ў момант публікацыі.';
+  if (post.kind === 'sunday') return t('refreshStats');
   return '';
 }
 
@@ -173,21 +176,21 @@ export function canSendReply(reply, today, settings) {
 export function replyBadge(reply) {
   switch (reply.status) {
     case 'sent':
-      return ['Адпраўлена', 'green'];
+      return [t('sentStatus'), 'green'];
     case 'preview':
-      return ['Чакае рашэння', 'gold'];
+      return [t('previewStatus'), 'gold'];
     case 'sending':
-      return ['Адпраўляецца', 'blue'];
+      return [t('sending'), 'blue'];
     case 'failed':
-      return ['Памылка', 'red'];
+      return [t('error'), 'red'];
     default:
-      return [REPLY_REASONS[reply.error] || 'Прапушчана', ''];
+      return [t(REPLY_REASONS[reply.error] || 'skipStatus'), ''];
   }
 }
 
 export function message(code, status) {
-  if (status === 401) return 'Няправільны ключ доступу';
-  return MESSAGES[code] || 'Не ўдалося выканаць дзеянне. Паспрабуйце яшчэ раз.';
+  if (status === 401) return t('wrongKey');
+  return t(MESSAGES[code] || 'genericError');
 }
 
 // A local preview may point at a stub: /threads/?api=http://localhost:8787/threads

@@ -42,6 +42,25 @@
       header {
         justify-content: space-between;
       }
+      #language {
+        gap: 2px;
+        padding: 3px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+      }
+      #language button {
+        font-size: 14px;
+        padding: 6px 10px;
+      }
+      #language button[aria-pressed='false'] {
+        background: transparent;
+        color: var(--muted);
+        border-color: transparent;
+      }
+      #language button[aria-pressed='true'] {
+        color: var(--orange);
+      }
       .brand {
         font-size: 12px;
         letter-spacing: 0.15em;
@@ -391,94 +410,98 @@
       <header>
         <div>
           <div class="brand">Sunset Hunters Club</div>
-          <h1>Threads · Аўтаматызацыя</h1>
+          <h1 data-en="Threads · Automation">Threads · Аўтаматызацыя</h1>
         </div>
-        <div id="session" class="row" hidden>
-          <button id="refresh">Абнавіць</button><button id="logout">Выйсці</button>
+        <div class="row">
+          <div id="language" class="row" role="group" aria-label="Мова інтэрфейсу" data-en-label="Interface language">
+            <button type="button" lang="be" aria-pressed="true">Беларуская</button>
+            <button type="button" lang="en" aria-pressed="false">English</button>
+          </div>
+          <div id="session" class="row" hidden>
+            <button id="refresh" data-en="Refresh">Абнавіць</button><button id="logout" data-en="Sign out">Выйсці</button>
+          </div>
         </div>
       </header>
       <div id="notice" role="status"></div>
       <form id="login">
-        <label for="key">Ключ доступу да Threads</label
-        ><input id="key" type="password" required autocomplete="current-password" /><button class="primary">
-          Увайсці
-        </button>
+        <label for="key" data-en="Threads access key">Ключ доступу да Threads</label
+        ><input id="key" type="password" required autocomplete="current-password" /><button class="primary" data-en="Sign in">Увайсці</button>
       </form>
       <section id="dashboard" hidden>
         <div id="alerts"></div>
         <div id="counts"></div>
 
-        <h2>Тыдзень</h2>
+        <h2 data-en="This week">Тыдзень</h2>
         <div id="week" class="grid"></div>
         <details id="history-box">
-          <summary>Апошнія 7 дзён</summary>
+          <summary data-en="Last 7 days">Апошнія 7 дзён</summary>
           <div id="history" class="list"></div>
         </details>
 
-        <h2>Камплімэнты</h2>
+        <h2><span data-en="Compliments">Камплімэнты</span></h2>
         <p id="compliment-summary" class="tabs"></p>
         <div class="row tabs">
-          <button id="reply-search">Шукаць зараз</button>
-          <select id="reply-filter" aria-label="Фільтр кампліментаў">
-            <option value="">Сёння</option>
-            <option value="preview">Чакаюць рашэння</option>
-            <option value="sent">Адпраўленыя</option>
-            <option value="failed">Памылкі</option>
-            <option value="skipped">Прапушчаныя</option>
+          <button id="reply-search" data-en="Search now">Шукаць зараз</button>
+          <select id="reply-filter" aria-label="Фільтр кампліментаў" data-en-label="Filter compliments">
+            <option value="" data-en="Today">Сёння</option>
+            <option value="preview" data-en="Awaiting review">Чакаюць рашэння</option>
+            <option value="sent" data-en="Sent">Адпраўленыя</option>
+            <option value="failed" data-en="Failed">Памылкі</option>
+            <option value="skipped" data-en="Skipped">Прапушчаныя</option>
           </select>
         </div>
         <div id="replies" class="grid"></div>
 
-        <h2>Фразы</h2>
+        <h2 data-en="Phrases">Фразы</h2>
         <div id="phrase-tabs" class="row tabs" role="tablist"></div>
         <div class="panel">
           <p id="phrase-hint"></p>
           <div class="row" style="margin-top: 10px; align-items: stretch">
-            <textarea id="phrase-text" rows="2" maxlength="480" placeholder="Новая фраза (англійскай)" style="flex: 1 1 320px"></textarea>
-            <select id="phrase-tag" aria-label="Тэг факту"></select>
-            <button id="phrase-add" class="primary">Дадаць</button>
+            <textarea id="phrase-text" rows="2" maxlength="480" placeholder="Новая фраза (англійскай)" data-en-placeholder="New phrase in English" style="flex: 1 1 320px"></textarea>
+            <select id="phrase-tag" aria-label="Тэг факту" data-en-label="Fact tag"></select>
+            <button id="phrase-add" class="primary" data-en="Add">Дадаць</button>
           </div>
         </div>
         <div id="phrases" class="list scroll" style="margin-top: 12px"></div>
 
-        <h2>Краіны для аўторка</h2>
+        <h2 data-en="Countries for Tuesday">Краіны для аўторка</h2>
         <div class="split">
           <div>
-            <h3>Наступныя па насельніцтве</h3>
-            <p style="margin: 4px 0 10px">Краіны без ніводнага бачнага фота. «Прапусціць» прыбірае краіну з чаргі.</p>
+            <h3 data-en="Up next by population">Наступныя па насельніцтве</h3>
+            <p style="margin: 4px 0 10px" data-en="Countries with no visible photos. Select Skip to remove a country from the queue.">Краіны без ніводнага бачнага фота. «Прапусціць» прыбірае краіну з чаргі.</p>
             <div id="next-countries" class="list"></div>
           </div>
           <div>
-            <h3>Ужо былі або прапушчаныя</h3>
+            <h3 data-en="Featured or skipped">Ужо былі або прапушчаныя</h3>
             <div id="used-countries" class="list" style="margin-top: 10px"></div>
           </div>
         </div>
 
-        <h2>Гарады для пятніцы</h2>
+        <h2 data-en="Cities for Friday">Гарады для пятніцы</h2>
         <div class="split">
           <div>
-            <h3>Наступныя па насельніцтве</h3>
-            <p style="margin: 4px 0 10px">Найбуйнейшыя гарады свету, у радыусе 25 км ад якіх яшчэ няма бачнага фота. Калі горад краіны ўжо быў на працягу 5 тыдняў, яна чакае. «Прапусціць» прыбірае горад з чаргі.</p>
+            <h3 data-en="Up next by population">Наступныя па насельніцтве</h3>
+            <p style="margin: 4px 0 10px" data-en="The largest cities with no visible photos within 25 km. If we featured a city from the same country in the past five weeks, that country waits. Select Skip to remove a city from the queue.">Найбуйнейшыя гарады свету, у радыусе 25 км ад якіх яшчэ няма бачнага фота. Калі горад краіны ўжо быў на працягу 5 тыдняў, яна чакае. «Прапусціць» прыбірае горад з чаргі.</p>
             <div id="next-cities" class="list"></div>
           </div>
           <div>
-            <h3>Ужо былі або прапушчаныя</h3>
+            <h3 data-en="Featured or skipped">Ужо былі або прапушчаныя</h3>
             <div id="used-cities" class="list" style="margin-top: 10px"></div>
           </div>
         </div>
 
-        <h2>Налады</h2>
+        <h2 data-en="Settings">Налады</h2>
         <div class="panel">
           <div class="settings">
-            <label class="check"><input id="posts_enabled" type="checkbox" /> Аўтаматычныя допісы</label>
-            <label class="check"><input id="compliments_enabled" type="checkbox" /> Камплімэнты</label>
-            <label class="check"><input id="dry_run" type="checkbox" /> Тэставы рэжым (нічога не адпраўляць)</label>
-            <label>Час допісаў<select id="post_hour"></select></label>
-            <label>Час пошуку допісаў<select id="compliment_hour"></select></label>
-            <label>Часавы пояс<input id="timezone" list="zones" autocomplete="off" /></label>
-            <label>Допісаў для прагляду ў дзень<input id="compliments_per_day" type="number" min="0" max="25" /></label>
-            <label>Пошук у Threads<input id="search_query" maxlength="100" /></label>
-            <button id="save-settings" class="primary">Захаваць налады</button>
+            <label class="check"><input id="posts_enabled" type="checkbox" /> <span data-en="Automatic posts">Аўтаматычныя допісы</span></label>
+            <label class="check"><input id="compliments_enabled" type="checkbox" /> <span data-en="Compliments">Камплімэнты</span></label>
+            <label class="check"><input id="dry_run" type="checkbox" /> <span data-en="Test mode (nothing will be sent)">Тэставы рэжым (нічога не адпраўляць)</span></label>
+            <label><span data-en="Posting time">Час допісаў</span><select id="post_hour"></select></label>
+            <label><span data-en="Post search time">Час пошуку допісаў</span><select id="compliment_hour"></select></label>
+            <label><span data-en="Time zone">Часавы пояс</span><input id="timezone" list="zones" autocomplete="off" /></label>
+            <label><span data-en="Posts to review per day">Допісаў для прагляду ў дзень</span><input id="compliments_per_day" type="number" min="0" max="25" /></label>
+            <label><span data-en="Search Threads">Пошук у Threads</span><input id="search_query" maxlength="100" /></label>
+            <button id="save-settings" class="primary" data-en="Save settings">Захаваць налады</button>
           </div>
           <datalist id="zones">
             <option value="Europe/Warsaw"></option>
@@ -491,27 +514,25 @@
           </datalist>
         </div>
 
-        <h2>Падключэнне</h2>
+        <h2 data-en="Connection">Падключэнне</h2>
         <div class="panel">
           <p id="account"></p>
           <div class="row" style="margin-top: 12px">
-            <input id="token" type="password" autocomplete="off" placeholder="Доўгатэрміновы токен Threads" style="flex: 1 1 320px" />
-            <button id="connect" class="primary">Падключыць</button>
+            <input id="token" type="password" autocomplete="off" placeholder="Доўгатэрміновы токен Threads" data-en-placeholder="Long-lived Threads token" style="flex: 1 1 320px" />
+            <button id="connect" class="primary" data-en="Connect">Падключыць</button>
           </div>
-          <p style="margin-top: 10px">
-            Токен правяраецца праз Threads і захоўваецца толькі на серверы. Сервер абнаўляе яго за два тыдні да заканчэння.
-          </p>
+          <p style="margin-top: 10px" data-en="Threads verifies the token. The server stores it and refreshes it two weeks before it expires.">Токен правяраецца праз Threads і захоўваецца толькі на серверы. Сервер абнаўляе яго за два тыдні да заканчэння.</p>
         </div>
       </section>
     </main>
     <dialog id="modal">
-      <h3 id="modal-title">Апублікаваць зараз?</h3>
+      <h3 id="modal-title" data-en="Publish now?">Апублікаваць зараз?</h3>
       <pre id="modal-text"></pre>
       <p id="modal-poll"></p>
       <div class="row" style="margin-top: 14px">
-        <button id="confirm" class="primary">Апублікаваць у Threads</button><button id="cancel">Скасаваць</button>
+        <button id="confirm" class="primary" data-en="Publish to Threads">Апублікаваць у Threads</button><button id="cancel" data-en="Cancel">Скасаваць</button>
       </div>
     </dialog>
-    <script type="module" src="./app.mjs?v=manual1"></script>
+    <script type="module" src="./app.mjs?v=lang1"></script>
   </body>
 </html>

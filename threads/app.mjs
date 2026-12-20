@@ -1,3 +1,4 @@
+import { setLanguage, t } from './i18n.mjs';
 import {
   actionsFor,
   apiFrom,
@@ -17,7 +18,7 @@ import {
   sourceNote,
   TAGS,
   THEMES,
-} from './week.mjs?v=manual1';
+} from './week.mjs?v=lang1';
 
 const $ = (id) => document.getElementById(id);
 const api = apiFrom(location);
@@ -30,6 +31,48 @@ let key = sessionStorage.getItem(storage),
 // Unsaved edits survive re-renders after other actions.
 const edits = new Map(),
   phraseEdits = new Map();
+
+// Capture only the interface labels in the original markup, before rendering any user content.
+const languageKey = 'threads-language';
+const languageButtons = $('language').querySelectorAll('button');
+const labels = [];
+for (const [selector, property, source] of [
+  ['[data-en]', 'textContent', 'en'],
+  ['[data-en-label]', 'ariaLabel', 'enLabel'],
+  ['[data-en-placeholder]', 'placeholder', 'enPlaceholder'],
+]) {
+  for (const element of document.querySelectorAll(selector)) {
+    labels.push({ element, property, be: element[property], en: element.dataset[source] });
+  }
+}
+
+function showLanguage(value) {
+  const lang = setLanguage(value);
+  document.documentElement.lang = lang;
+  for (const button of languageButtons) button.setAttribute('aria-pressed', String(button.lang === lang));
+  for (const label of labels) label.element[label.property] = label[lang];
+  $('notice').textContent = '';
+  if (data) render();
+}
+
+for (const button of languageButtons) {
+  button.onclick = () => {
+    if (busy || button.lang === document.documentElement.lang) return;
+    showLanguage(button.lang);
+    try {
+      localStorage.setItem(languageKey, button.lang);
+    } catch {
+      // The switch still works when browser storage is disabled.
+    }
+  };
+}
+let preferredLanguage;
+try {
+  preferredLanguage = localStorage.getItem(languageKey);
+} catch {
+  preferredLanguage = 'be';
+}
+showLanguage(preferredLanguage);
 
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -96,8 +139,9 @@ function logout() {
 async function run(payloads = [{ action: 'list' }], done = '', after) {
   if (busy) return;
   busy = true;
+  $('language').inert = true;
   $('dashboard').inert = true;
-  $('notice').textContent = 'Абнаўленне…';
+  $('notice').textContent = t('loading');
   let notice = '';
   try {
     for (const payload of payloads) data = await request(payload);
@@ -108,6 +152,7 @@ async function run(payloads = [{ action: 'list' }], done = '', after) {
       logout();
       $('notice').textContent = message('', 401);
       busy = false;
+      $('language').inert = false;
       $('dashboard').inert = false;
       return;
     }
@@ -115,7 +160,7 @@ async function run(payloads = [{ action: 'list' }], done = '', after) {
     try {
       data = await request({ action: 'list' });
     } catch {
-      notice += '\nНе ўдалося абнавіць даныя.';
+      notice += t('reloadError');
     }
   }
   if (data) {
@@ -127,6 +172,7 @@ async function run(payloads = [{ action: 'list' }], done = '', after) {
   }
   $('notice').textContent = notice;
   busy = false;
+  $('language').inert = false;
   $('dashboard').inert = false;
 }
 
@@ -139,29 +185,29 @@ function alerts() {
     if (action) a.append(action);
     box.push(a);
   };
-  if (!s.connected) alert('Акаўнт Threads не падключаны. Устаўце токен у раздзеле «Падключэнне».');
+  if (!s.connected) alert(t('connectHint'));
   if (s.dry_run)
     alert(
-      'Уключаны тэставы рэжым: чарнавікі ствараюцца, камплімэнты выбіраюцца, але нічога не адпраўляецца ў Threads.',
+      t('testHint'),
       'soft',
-      button('Выключыць тэставы рэжым', () => {
-        if (confirm('Выключыць тэставы рэжым? Допісы пачнуць публікавацца па раскладзе. Камплімэнты вы дасылаеце ўручную.'))
-          run([{ action: 'settings', dry_run: false }], 'Тэставы рэжым выключаны');
+      button(t('disableTest'), () => {
+        if (confirm(t('confirmDisable')))
+          run([{ action: 'settings', dry_run: false }], t('testOff'));
       }),
     );
   if (s.compliments_paused_reason)
     alert(
-      'Камплімэнты спыненыя: ' + s.compliments_paused_reason,
+      t('paused') + s.compliments_paused_reason,
       '',
-      button('Аднавіць', () => run([{ action: 'settings', resume: true }], 'Камплімэнты адноўленыя')),
+      button(t('resume'), () => run([{ action: 'settings', resume: true }], t('resumed'))),
     );
-  if (s.last_error) alert('Апошні запуск планавальніка: ' + s.last_error);
+  if (s.last_error) alert(t('lastRun') + s.last_error);
   if (s.connected && s.token_expires_at && Date.parse(s.token_expires_at) - Date.now() < 7 * 864e5)
-    alert('Токен хутка заканчваецца (' + date(s.token_expires_at) + '). Устаўце новы ў «Падключэнні».');
+    alert(t('expiresSoon') + date(s.token_expires_at) + t('replaceToken'));
   const last = s.compliments_last_run;
   if (s.compliments_enabled && last && last.found === 0)
     alert(
-      'Пошук Threads нічога не знайшоў. Пакуль Meta не зацвердзіць дазвол threads_keyword_search, пошук бачыць толькі допісы клуба.',
+      t('emptySearch'),
       'soft',
     );
   $('alerts').replaceChildren(...box);
@@ -178,14 +224,14 @@ function counts() {
     : null;
   const replies = data.replies.filter((r) => r.day === today);
   const metrics = [
-    ['Наступны аўтадопіс', next ? formatDay(next.day) + ' · ' + hourLabel(s.post_hour) : s.posts_enabled ? '—' : 'Выключана'],
-    ['Апублікавана за 7 дзён', data.posts.filter((p) => p.status === 'published' && p.day < today).length],
+    [t('nextPost'), next ? formatDay(next.day) + ' · ' + hourLabel(s.post_hour) : s.posts_enabled ? '—' : t('off')],
+    [t('publishedWeek'), data.posts.filter((p) => p.status === 'published' && p.day < today).length],
     [
-      'Камплімэнты сёння',
+      t('todayCompliments'),
       replies.filter((r) => r.status === 'sent').length + ' / ' + replies.filter((r) => ['sent', 'preview', 'sending'].includes(r.status)).length,
     ],
-    ['Новых фактаў', data.phrases.filter((p) => p.kind === 'thursday' && p.enabled && !p.uses).length],
-    ['Токен да', s.connected && s.token_expires_at ? date(s.token_expires_at) : 'Не падключана'],
+    [t('newFacts'), data.phrases.filter((p) => p.kind === 'thursday' && p.enabled && !p.uses).length],
+    [t('expiry'), s.connected && s.token_expires_at ? date(s.token_expires_at) : t('disconnected')],
   ];
   $('counts').replaceChildren(
     ...metrics.map(([title, n]) => {
@@ -197,13 +243,13 @@ function counts() {
 }
 
 function openPublish(post, text, poll, dirty) {
-  $('modal-title').textContent = 'Апублікаваць зараз · ' + formatDay(post.day) + '?';
+  $('modal-title').textContent = t('publishOn') + formatDay(post.day) + '?';
   $('modal-text').textContent = text;
-  $('modal-poll').textContent = poll?.length ? 'Апытанне: ' + poll.join(' · ') : '';
+  $('modal-poll').textContent = poll?.length ? t('poll') + poll.join(' · ') : '';
   $('confirm').onclick = () => {
     $('modal').close();
     const steps = dirty ? [{ action: 'save_post', day: post.day, text, poll }] : [];
-    run([...steps, { action: 'publish', day: post.day, confirmed: true }], 'Апублікавана ў Threads', () =>
+    run([...steps, { action: 'publish', day: post.day, confirmed: true }], t('posted'), () =>
       edits.delete(post.day),
     );
   };
@@ -217,7 +263,7 @@ function card(post) {
   const info = el('div', null, 'info');
   const head = el('div', null, 'row');
   head.append(el('strong', formatDay(post.day)), pill(postBadge(post, s)));
-  info.append(head, el('small', THEMES[post.kind] + (post.kind === 'saturday' ? ' · толькі ўручную' : '')));
+  info.append(head, el('small', t(THEMES[post.kind]) + (post.kind === 'saturday' ? t('manualOnly') : '')));
 
   const actions = actionsFor(post);
   const editable = actions.includes('save');
@@ -226,11 +272,11 @@ function card(post) {
   area.rows = post.kind === 'sunday' ? 11 : ['saturday', 'thursday'].includes(post.kind) ? 8 : 5;
   area.value = edit?.text ?? post.text;
   area.readOnly = !editable;
-  area.setAttribute('aria-label', 'Тэкст допісу · ' + formatDay(post.day));
+  area.setAttribute('aria-label', t('postText') + formatDay(post.day));
   if (post.kind === 'saturday' && !area.value && editable)
     area.placeholder = data.services.github
-      ? 'Націсніце «Абнавіць з рэпазіторыя», каб скласці допіс з камітаў за тыдзень.'
-      : 'На серверы не зададзены THREADS_GITHUB_TOKEN. Напішыце тэкст уручную.';
+      ? t('loadCommits')
+      : t('writeManually');
   const counter = el('div', null, 'counter');
   info.append(area, counter);
 
@@ -241,21 +287,21 @@ function card(post) {
     for (let i = 0; i < 4; i++) {
       const input = el('input');
       input.maxLength = 25;
-      input.placeholder = 'Варыянт ' + 'ABCD'[i];
+      input.placeholder = t('option') + 'ABCD'[i];
       input.value = values[i] ?? '';
       input.readOnly = !editable;
-      input.setAttribute('aria-label', 'Апытанне · варыянт ' + 'ABCD'[i]);
+      input.setAttribute('aria-label', t('pollOption') + 'ABCD'[i]);
       pollInputs.push(input);
       poll.append(input);
     }
-    info.append(el('small', 'Апытанне (неабавязкова, 2–4 варыянты). Захоўваецца і для наступных панядзелкаў.'), poll);
+    info.append(el('small', t('pollHint')), poll);
   }
   const note = postNote(post);
   if (note) info.append(el('p', note, 'note warn'));
   const source = sourceNote(post);
   if (source) info.append(el('small', source));
-  if (post.edited && editable) info.append(el('small', 'Тэкст адрэдагаваны ўручную.'));
-  if (safeThreads(post.permalink)) info.append(link('Адкрыць у Threads ↗', post.permalink));
+  if (post.edited && editable) info.append(el('small', t('edited')));
+  if (safeThreads(post.permalink)) info.append(link(t('openThreads'), post.permalink));
 
   const row = el('div', null, 'row actions');
   const current = () => ({ text: area.value.trim(), poll: pollOptions(pollInputs.map((i) => i.value)) });
@@ -273,22 +319,22 @@ function card(post) {
     if (buttons.save) buttons.save.disabled = !dirty || !valid;
     if (buttons.publish) buttons.publish.disabled = !valid;
   };
-  const discard = () => !isDirty() || confirm('Незахаваныя змены будуць страчаныя. Працягнуць?');
+  const discard = () => !isDirty() || confirm(t('discard'));
   const labels = {
-    save: ['Захаваць', () => {
+    save: [t('save'), () => {
       const { text, poll } = current();
-      run([{ action: 'save_post', day: post.day, text, poll: poll.options }], 'Змены захаваныя', () => edits.delete(post.day));
+      run([{ action: 'save_post', day: post.day, text, poll: poll.options }], t('saved'), () => edits.delete(post.day));
     }],
-    regenerate: ['Іншы варыянт', () => {
-      if (discard()) run([{ action: 'regenerate', day: post.day }], 'Падрыхтаваны іншы варыянт', () => edits.delete(post.day));
+    regenerate: [t('another'), () => {
+      if (discard()) run([{ action: 'regenerate', day: post.day }], t('regenerated'), () => edits.delete(post.day));
     }],
-    refresh_repo: ['Абнавіць з рэпазіторыя', () => {
-      if (discard() && (!post.edited || confirm('Замяніць адрэдагаваны тэкст новым з камітаў?')))
-        run([{ action: 'refresh_repo', day: post.day }], 'Допіс складзены з камітаў за тыдзень', () => edits.delete(post.day));
+    refresh_repo: [t('refreshRepo'), () => {
+      if (discard() && (!post.edited || confirm(t('replacePost'))))
+        run([{ action: 'refresh_repo', day: post.day }], t('weeklyDraft'), () => edits.delete(post.day));
     }],
-    skip: ['Прапусціць', () => run([{ action: 'skip', day: post.day }], 'Дзень прапушчаны')],
-    restore: ['Вярнуць', () => run([{ action: 'restore', day: post.day }], 'Дзень вернуты ў расклад')],
-    publish: ['Апублікаваць зараз', () => {
+    skip: [t('skip'), () => run([{ action: 'skip', day: post.day }], t('daySkipped'))],
+    restore: [t('restore'), () => run([{ action: 'restore', day: post.day }], t('restored'))],
+    publish: [t('publishNow'), () => {
       const { text, poll } = current();
       openPublish(post, text, poll.options, isDirty());
     }],
@@ -310,18 +356,18 @@ function historyItem(post) {
   const left = el('div');
   const head = el('div', null, 'row');
   head.style.justifyContent = 'flex-start';
-  head.append(el('strong', formatDay(post.day)), el('small', THEMES[post.kind]), pill(postBadge(post, data.settings)));
+  head.append(el('strong', formatDay(post.day)), el('small', t(THEMES[post.kind])), pill(postBadge(post, data.settings)));
   left.append(head);
   if (post.text) left.append(el('p', post.text.length > 220 ? post.text.slice(0, 220) + '…' : post.text, 'note'));
   const note = postNote(post);
   if (note) left.append(el('p', note, 'note warn'));
   const right = el('div', null, 'row');
-  if (safeThreads(post.permalink)) right.append(link('Адкрыць ↗', post.permalink));
+  if (safeThreads(post.permalink)) right.append(link(t('open'), post.permalink));
   for (const action of actionsFor(post).filter((a) => a === 'publish' || a === 'refresh_repo')) {
     right.append(
       action === 'publish'
-        ? button('Апублікаваць', () => openPublish(post, post.text, post.poll, false), 'primary')
-        : button('Абнавіць з рэпазіторыя', () => run([{ action: 'refresh_repo', day: post.day }], 'Допіс складзены з камітаў')),
+        ? button(t('publish'), () => openPublish(post, post.text, post.poll, false), 'primary')
+        : button(t('refreshRepo'), () => run([{ action: 'refresh_repo', day: post.day }], t('commitDraft'))),
     );
   }
   item.append(left, right);
@@ -333,19 +379,19 @@ function replyCard(r, example = false) {
   const url = safeThreads(r.target_permalink);
   const head = el('div', null, 'row');
   const author = '@' + r.target_username;
-  head.append(url ? link(author, url) : el('span', author), pill(example ? ['Прыклад', 'blue'] : replyBadge(r)));
+  head.append(url ? link(author, url) : el('span', author), pill(example ? [t('example'), 'blue'] : replyBadge(r)));
   const top = el('div', null, 'info');
   top.append(head);
   item.append(top);
 
   const info = el('div', null, 'info');
-  const fallback = el('small', 'Фота недаступнае. Праверце арыгінал у Threads.');
+  const fallback = el('small', t('noImage'));
   const src = previewImage(r.target_media_url);
   if (src) {
     const image = el('img');
     image.loading = 'lazy';
     image.referrerPolicy = 'no-referrer';
-    image.alt = 'Фота з допісу ' + author;
+    image.alt = t('photoBy') + author;
     image.onerror = () => image.replaceWith(fallback);
     image.src = src;
     if (url) {
@@ -356,23 +402,23 @@ function replyCard(r, example = false) {
   } else info.append(fallback);
   if (r.target_text) info.append(el('p', r.target_text, 'caption'));
   if (!example) info.append(el('small', time(r.sent_at || r.queued_at)));
-  if (r.status === 'failed') info.append(el('p', 'Threads: ' + (r.error || 'Памылка адпраўкі'), 'note warn'));
+  if (r.status === 'failed') info.append(el('p', 'Threads: ' + (r.error || t('sendError')), 'note warn'));
   item.append(info);
 
   const answer = el('div', null, 'answer');
-  if (r.text) answer.append(el('small', 'Камплімент'), el('strong', r.text));
+  if (r.text) answer.append(el('small', t('compliment')), el('strong', r.text));
   if (example) {
-    answer.append(el('p', 'Гэта ўласны допіс клуба. Адпраўка недаступная.', 'note'));
+    answer.append(el('p', t('ownPost'), 'note'));
   } else if (r.status === 'preview' && r.day === data.today) {
     const actions = el('div', null, 'row');
-    const send = button('Даслаць', () => {
-      send.textContent = 'Дасылаем…';
+    const send = button(t('send'), () => {
+      send.textContent = t('sendingNow');
       send.disabled = true;
-      run([{ action: 'reply_send', id: r.id, confirmed: true }], 'Камплімент дасланы ' + author);
+      run([{ action: 'reply_send', id: r.id, confirmed: true }], t('sentTo') + author);
     }, 'primary');
     send.disabled = !canSendReply(r, data.today, data.settings);
-    actions.append(button('Прапусціць', () =>
-      run([{ action: 'reply_skip', id: r.id }], 'Допіс прапушчаны')), send);
+    actions.append(button(t('skip'), () =>
+      run([{ action: 'reply_skip', id: r.id }], t('skippedPost'))), send);
     answer.append(actions);
   }
   item.append(answer);
@@ -385,10 +431,10 @@ function replies() {
   const last = s.compliments_last_run;
   const today = data.replies.filter((r) => r.day === data.today);
   const parts = [s.compliments_enabled
-    ? `З ${hourLabel(s.compliment_hour)} шукаем да ${s.compliments_per_day} допісаў за дзень па запыце «${s.search_query}».`
-    : 'Камплімэнты выключаныя.'];
-  parts.push('«Даслаць» адразу публікуе адказ у Threads. Карткі даступныя да поўначы (' + s.timezone + ').');
-  if (last) parts.push(`Апошні пошук ${time(last.at)} · знойдзена ${last.found}, падыходзіць ${last.eligible}.`);
+    ? t('searchPlan', { time: hourLabel(s.compliment_hour), limit: s.compliments_per_day, query: s.search_query })
+    : t('disabled')];
+  parts.push(t('sendHint') + s.timezone + ').');
+  if (last) parts.push(t('searchStats', { time: time(last.at), found: last.found, eligible: last.eligible }));
   $('compliment-summary').textContent = parts.join(' ');
   $('reply-search').hidden = !!today.length;
   $('reply-search').disabled = !s.connected || !s.compliments_enabled || !!s.compliments_paused_reason || !s.compliments_per_day;
@@ -398,17 +444,17 @@ function replies() {
   const cards = rows.map((r) => replyCard(r));
   if (!filter && !today.length && last?.example) {
     cards.push(replyCard(last.example, true));
-    $('compliment-summary').textContent += ' Знойдзены толькі допісы клуба. Для пошуку чужых допісаў патрэбнае адабрэнне Meta.';
+    $('compliment-summary').textContent += t('ownOnly');
   }
-  $('replies').replaceChildren(...(cards.length ? cards : [el('p', filter ? 'Няма такіх допісаў.' : 'Пакуль няма допісаў для прагляду.', 'muted')]));
+  $('replies').replaceChildren(...(cards.length ? cards : [el('p', filter ? t('noMatches') : t('noPreviews'), 'muted')]));
 }
 
 function phrases() {
   $('phrase-tabs').replaceChildren(
     ...Object.entries(KINDS).map(([id, label]) => {
       const list = data.phrases.filter((p) => p.kind === id);
-      const fresh = id === 'thursday' ? ' · новых ' + list.filter((p) => p.enabled && !p.uses).length : '';
-      const b = button(`${label} · ${list.length}${fresh}`, () => {
+      const fresh = id === 'thursday' ? t('unused') + list.filter((p) => p.enabled && !p.uses).length : '';
+      const b = button(`${t(label)} · ${list.length}${fresh}`, () => {
         kind = id;
         phrases();
       });
@@ -417,10 +463,10 @@ function phrases() {
       return b;
     }),
   );
-  $('phrase-hint').textContent = HINTS[kind];
+  $('phrase-hint').textContent = t(HINTS[kind]);
   $('phrase-tag').hidden = kind !== 'thursday';
   $('phrase-text').placeholder =
-    kind === 'tuesday' ? 'Напрыклад: No sunsets from {country} yet.' : kind === 'friday' ? 'Напрыклад: Best sunset spot in {city}?' : 'Новая фраза (па-англійску)';
+    kind === 'tuesday' ? t('countryExample') : kind === 'friday' ? t('cityExample') : t('phrasePlaceholder');
   const list = data.phrases.filter((p) => p.kind === kind);
   $('phrases').replaceChildren(
     ...list.map((p) => {
@@ -432,14 +478,14 @@ function phrases() {
       area.rows = kind === 'thursday' ? 3 : 2;
       area.maxLength = 480;
       area.value = phraseEdits.get(p.id)?.text ?? p.text;
-      area.setAttribute('aria-label', 'Тэкст фразы');
+      area.setAttribute('aria-label', t('phraseText'));
       left.append(area);
       let tag = null;
       const meta = el('div', null, 'row');
       meta.style.justifyContent = 'flex-start';
       if (kind === 'thursday') {
         tag = el('select');
-        tag.setAttribute('aria-label', 'Тэг');
+        tag.setAttribute('aria-label', t('tag'));
         for (const [id, label] of Object.entries(TAGS)) tag.add(new Option(label, id));
         tag.value = phraseEdits.get(p.id)?.tag ?? p.tag;
         meta.append(tag);
@@ -447,8 +493,8 @@ function phrases() {
       meta.append(
         el(
           'small',
-          (p.uses ? `Выкарыстана ${p.uses} раз · апошні раз ${date(p.used_at)}` : 'Яшчэ не выкарыстоўвалася') +
-            (kind === 'thursday' && p.uses ? ' · больш не паўторыцца' : ''),
+          (p.uses ? t('phraseUses', { uses: p.uses, date: date(p.used_at) }) : t('neverUsed')) +
+            (kind === 'thursday' && p.uses ? t('noRepeat') : ''),
         ),
       );
       left.append(meta);
@@ -456,12 +502,12 @@ function phrases() {
       const enabled = el('input');
       enabled.type = 'checkbox';
       enabled.checked = p.enabled;
-      enabled.setAttribute('aria-label', 'Уключана');
-      enabled.onchange = () => run([{ action: 'phrase_update', id: p.id, enabled: enabled.checked }], enabled.checked ? 'Фраза ўключана' : 'Фраза выключана');
+      enabled.setAttribute('aria-label', t('enabled'));
+      enabled.onchange = () => run([{ action: 'phrase_update', id: p.id, enabled: enabled.checked }], enabled.checked ? t('enabledPhrase') : t('disabledPhrase'));
       const toggle = el('label', null, 'row');
-      toggle.append(enabled, el('span', 'Уключана'));
-      const save = button('Захаваць', () =>
-        run([{ action: 'phrase_update', id: p.id, text: area.value.trim(), ...(tag ? { tag: tag.value } : {}) }], 'Фраза захавана', () =>
+      toggle.append(enabled, el('span', t('enabled')));
+      const save = button(t('save'), () =>
+        run([{ action: 'phrase_update', id: p.id, text: area.value.trim(), ...(tag ? { tag: tag.value } : {}) }], t('savedPhrase'), () =>
           phraseEdits.delete(p.id),
         ),
       );
@@ -478,9 +524,9 @@ function phrases() {
         toggle,
         save,
         button(
-          'Выдаліць',
+          t('delete'),
           () => {
-            if (confirm('Выдаліць фразу назаўсёды?')) run([{ action: 'phrase_delete', id: p.id }], 'Фраза выдалена', () => phraseEdits.delete(p.id));
+            if (confirm(t('deleteConfirm'))) run([{ action: 'phrase_delete', id: p.id }], t('deleted'), () => phraseEdits.delete(p.id));
           },
           'danger',
         ),
@@ -491,7 +537,7 @@ function phrases() {
   );
 }
 
-const millions = (n) => (n >= 1e9 ? (n / 1e9).toFixed(2) + ' млрд' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' млн' : Math.round(n / 1e3) + ' тыс.');
+const millions = (n) => (n >= 1e9 ? (n / 1e9).toFixed(2) + t('billion') : n >= 1e6 ? (n / 1e6).toFixed(1) + t('million') : Math.round(n / 1e3) + t('thousand'));
 
 function queueItem(title, detail, action) {
   const box = el('div', null, 'item');
@@ -507,14 +553,14 @@ function countries() {
   $('next-countries').replaceChildren(
     ...(next.length
       ? next.map((c) =>
-          item(c.name, millions(c.population), button('Прапусціць', () => run([{ action: 'country_skip', code: c.code }], c.name + ': прапушчана'))),
+          item(c.name, millions(c.population), button(t('skip'), () => run([{ action: 'country_skip', code: c.code }], c.name + t('countrySkipped')))),
         )
-      : [el('p', 'Краін без фота не засталося.', 'muted')]),
+      : [el('p', t('countriesEmpty'), 'muted')]),
   );
   $('used-countries').replaceChildren(
     ...(used.length
-      ? used.map((c) => item(c.name, date(c.used_at), button('Вярнуць', () => run([{ action: 'country_restore', code: c.code }], c.name + ': вернута ў чаргу'))))
-      : [el('p', 'Пакуль ніводнай.', 'muted')]),
+      ? used.map((c) => item(c.name, date(c.used_at), button(t('restore'), () => run([{ action: 'country_restore', code: c.code }], c.name + t('countryBack')))))
+      : [el('p', t('noCountriesUsed'), 'muted')]),
   );
 }
 
@@ -525,23 +571,23 @@ function cities() {
     ...(next.length
       ? next.map((c) =>
           queueItem(c.city, `${c.country} · ${millions(c.population)}`,
-            button('Прапусціць', () => run([{ action: 'city_skip', key: c.key }], c.city + ': прапушчаны'))),
+            button(t('skip'), () => run([{ action: 'city_skip', key: c.key }], c.city + t('citySkipped')))),
         )
-      : [el('p', 'Гарадоў без фота не засталося.', 'muted')]),
+      : [el('p', t('citiesEmpty'), 'muted')]),
   );
   $('used-cities').replaceChildren(
     ...(used.length
       ? used.map((c) => queueItem(c.city, `${c.country} · ${date(c.used_at)}`,
-          button('Вярнуць', () => run([{ action: 'city_restore', key: c.key }], c.city + ': вернуты ў чаргу'))))
-      : [el('p', 'Пакуль ніводнага.', 'muted')]),
+          button(t('restore'), () => run([{ action: 'city_restore', key: c.key }], c.city + t('cityBack')))))
+      : [el('p', t('noCitiesUsed'), 'muted')]),
   );
 }
 
 function settings() {
   const s = data.settings;
   $('account').textContent = s.connected
-    ? `Падключана: @${s.username}` + (s.token_expires_at ? ` · токен сапраўдны да ${date(s.token_expires_at)}` : '')
-    : 'Акаўнт не падключаны.';
+    ? t('accountName', { name: s.username }) + (s.token_expires_at ? t('tokenValid', { date: date(s.token_expires_at) }) : '')
+    : t('noAccount');
   if (settingsDirty) return;
   for (const id of ['posts_enabled', 'compliments_enabled', 'dry_run']) $(id).checked = s[id];
   $('post_hour').value = String(s.post_hour);
@@ -556,7 +602,7 @@ function render() {
   counts();
   $('week').replaceChildren(...data.posts.filter((p) => p.day >= data.today).map(card));
   const past = data.posts.filter((p) => p.day < data.today).reverse();
-  $('history').replaceChildren(...(past.length ? past.map(historyItem) : [el('p', 'Пакуль нічога няма.', 'muted')]));
+  $('history').replaceChildren(...(past.length ? past.map(historyItem) : [el('p', t('empty'), 'muted')]));
   replies();
   phrases();
   countries();
@@ -581,23 +627,23 @@ $('save-settings').onclick = () => {
     compliments_per_day: Number($('compliments_per_day').value),
     search_query: $('search_query').value.trim(),
   };
-  if (data && data.settings.dry_run && !payload.dry_run && !confirm('Выключыць тэставы рэжым? Допісы пачнуць публікавацца па раскладзе. Камплімэнты вы дасылаеце ўручную.')) return;
-  run([payload], 'Налады захаваныя', () => (settingsDirty = false));
+  if (data && data.settings.dry_run && !payload.dry_run && !confirm(t('confirmDisable'))) return;
+  run([payload], t('settingsSaved'), () => (settingsDirty = false));
 };
 $('phrase-add').onclick = () => {
   const text = $('phrase-text').value.trim();
   if (!text) return;
-  run([{ action: 'phrase_add', kind, text, ...(kind === 'thursday' ? { tag: $('phrase-tag').value } : {}) }], 'Фраза дададзена', () => ($('phrase-text').value = ''));
+  run([{ action: 'phrase_add', kind, text, ...(kind === 'thursday' ? { tag: $('phrase-tag').value } : {}) }], t('phraseAdded'), () => ($('phrase-text').value = ''));
 };
 $('connect').onclick = () => {
   const token = $('token').value.trim();
   if (!token) return;
-  run([{ action: 'connect', token }], 'Акаўнт Threads падключаны', () => ($('token').value = ''));
+  run([{ action: 'connect', token }], t('connected'), () => ($('token').value = ''));
 };
 $('reply-filter').onchange = replies;
 $('reply-search').onclick = () => {
   $('reply-filter').value = '';
-  run([{ action: 'reply_search' }], 'Пошук завершаны');
+  run([{ action: 'reply_search' }], t('searchDone'));
 };
 $('login').onsubmit = (e) => {
   e.preventDefault();
