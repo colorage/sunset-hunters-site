@@ -11,6 +11,8 @@ import {
   postNote,
   PROD_API,
   replyBadge,
+  previewImage,
+  canSendReply,
   sourceNote,
 } from './week.mjs';
 
@@ -76,4 +78,24 @@ test('the API override works only for a local preview pointing at localhost', ()
   assert.equal(at('http://localhost:4173/threads/?api=http://localhost:8787/threads'), 'http://localhost:8787/threads');
   assert.equal(at('https://sunsethunters.club/threads/?api=http://localhost:8787/threads'), PROD_API);
   assert.equal(at('http://localhost:4173/threads/?api=https://evil.example/threads'), PROD_API);
+});
+
+test('only current previews can be sent from a connected, active dashboard', () => {
+  const day = '2026-12-20';
+  const reply = { status: 'preview', day };
+  const enabled = { connected: true, compliments_enabled: true, dry_run: false };
+  assert.deepEqual(replyBadge(reply), ['Чакае рашэння', 'gold']);
+  assert.equal(canSendReply(reply, day, enabled), true);
+  assert.equal(canSendReply(reply, '2026-12-21', enabled), false);
+  for (const status of ['sent', 'sending', 'skipped', 'failed', 'example', 'queued'])
+    assert.equal(canSendReply({ ...reply, status }, day, enabled), false);
+  for (const change of [{ connected: false }, { compliments_enabled: false }, { dry_run: true }, { compliments_paused_reason: 'auth' }])
+    assert.equal(canSendReply(reply, day, { ...enabled, ...change }), false);
+});
+
+test('preview images only load from HTTPS Meta hosts', () => {
+  const photo = 'https://scontent-waw2-2.cdninstagram.com/sunset.jpg?x=3&y=2';
+  assert.equal(previewImage(photo), photo);
+  for (const url of [null, 'javascript:alert(1)', 'https://evilfbcdn.net/', 'http://a.fbcdn.net', 'https://fbcdn.net.evil.example/'])
+    assert.equal(previewImage(url), null);
 });

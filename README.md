@@ -51,8 +51,11 @@ Run `node --test insta/*.test.mjs` for the status rules.
 the rolling week of text posts (Mon next feature, Tue country without photos, Wed best sunset
 memory, Thu fact, Fri best spot in a city, Sat new features, Sun community update). Each one can
 be edited, regenerated, skipped or published now. Saturday publishes only with the Publish button.
-The page also shows the daily compliments on other people's sunset photos, the editable phrase
-library, the Tuesday country queue and the schedule settings. It holds no data itself: it calls
+The daily search prepares photo cards with the author, original post, and proposed compliment.
+«Даслаць» publishes that reply immediately. «Прапусціць» dismisses it. Unsent previews expire
+at midnight. «Шукаць зараз» runs the search before the first batch is ready. A club-only result
+can appear as a read-only example while Meta approval is pending. The page also shows the
+phrase library, country queue and schedule settings. It holds no data itself: it calls
 the `threads` Edge Function (app repository, `supabase/functions/threads`, see
 `docs/threads-automation.md`) with the separate `THREADS_ADMIN_SECRET`, kept in session storage.
 The Threads token is pasted once under «Падключэнне» and stays on the server.

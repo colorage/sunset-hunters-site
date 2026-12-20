@@ -47,11 +47,14 @@ const REPLY_REASONS = {
   screen_error: 'Праверка недаступная',
   no_phrase: 'Няма новага кампліменту для аўтара',
   dry_run: 'Тэставы рэжым',
-  expired: 'Не паспелі адправіць',
+  manual: 'Прапушчана',
+  expired: 'Час скончыўся',
   interrupted: 'Перарвана',
 };
 const MESSAGES = {
   dry_run: 'Уключаны тэставы рэжым. Выключыце яго ў «Наладах», каб публікаваць.',
+  paused: 'Праверце, ці ўключаныя камплімэнты і ці зададзены дзённы ліміт.',
+  search: 'Не ўдалося выканаць пошук у Threads.',
   not_connected: 'Спачатку падключыце акаўнт Threads.',
   state: 'Стан допісу змяніўся. Праверце картку.',
   no_text: 'Няма тэксту для публікацыі.',
@@ -151,12 +154,28 @@ export function sourceNote(post) {
   return '';
 }
 
+export function previewImage(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' && !url.username && !url.password && !url.port &&
+        /(^|\.)(cdninstagram\.com|fbcdn\.net|threads\.com|threads\.net)$/.test(url.hostname)) return url.href;
+  } catch {
+    // Older entries may have no image. Keep the link to the original post.
+  }
+  return null;
+}
+
+export function canSendReply(reply, today, settings) {
+  return reply.status === 'preview' && reply.day === today && settings.connected &&
+    settings.compliments_enabled && !settings.compliments_paused_reason && !settings.dry_run;
+}
+
 export function replyBadge(reply) {
   switch (reply.status) {
     case 'sent':
       return ['Адпраўлена', 'green'];
-    case 'queued':
-      return ['У чарзе', 'blue'];
+    case 'preview':
+      return ['Чакае рашэння', 'gold'];
     case 'sending':
       return ['Адпраўляецца', 'blue'];
     case 'failed':

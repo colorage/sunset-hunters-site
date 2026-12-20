@@ -12,10 +12,12 @@ import {
   postBadge,
   postNote,
   replyBadge,
+  canSendReply,
+  previewImage,
   sourceNote,
   TAGS,
   THEMES,
-} from './week.mjs';
+} from './week.mjs?v=manual1';
 
 const $ = (id) => document.getElementById(id);
 const api = apiFrom(location);
@@ -143,7 +145,7 @@ function alerts() {
       'Уключаны тэставы рэжым: чарнавікі ствараюцца, камплімэнты выбіраюцца, але нічога не адпраўляецца ў Threads.',
       'soft',
       button('Выключыць тэставы рэжым', () => {
-        if (confirm('Выключыць тэставы рэжым? Допісы і камплімэнты пачнуць адпраўляцца па раскладзе.'))
+        if (confirm('Выключыць тэставы рэжым? Допісы пачнуць публікавацца па раскладзе. Камплімэнты вы дасылаеце ўручную.'))
           run([{ action: 'settings', dry_run: false }], 'Тэставы рэжым выключаны');
       }),
     );
@@ -156,7 +158,6 @@ function alerts() {
   if (s.last_error) alert('Апошні запуск планавальніка: ' + s.last_error);
   if (s.connected && s.token_expires_at && Date.parse(s.token_expires_at) - Date.now() < 7 * 864e5)
     alert('Токен хутка заканчваецца (' + date(s.token_expires_at) + '). Устаўце новы ў «Падключэнні».');
-  if (!data.services.openai) alert('На серверы няма OPENAI_API_KEY: камплімэнты не праходзяць праверку і не адпраўляюцца.');
   const last = s.compliments_last_run;
   if (s.compliments_enabled && last && last.found === 0)
     alert(
@@ -181,7 +182,7 @@ function counts() {
     ['Апублікавана за 7 дзён', data.posts.filter((p) => p.status === 'published' && p.day < today).length],
     [
       'Камплімэнты сёння',
-      replies.filter((r) => r.status === 'sent').length + ' / ' + replies.filter((r) => ['sent', 'queued', 'sending'].includes(r.status)).length,
+      replies.filter((r) => r.status === 'sent').length + ' / ' + replies.filter((r) => ['sent', 'preview', 'sending'].includes(r.status)).length,
     ],
     ['Новых фактаў', data.phrases.filter((p) => p.kind === 'thursday' && p.enabled && !p.uses).length],
     ['Токен да', s.connected && s.token_expires_at ? date(s.token_expires_at) : 'Не падключана'],
@@ -327,39 +328,79 @@ function historyItem(post) {
   return item;
 }
 
+function replyCard(r, example = false) {
+  const item = el('article');
+  const url = safeThreads(r.target_permalink);
+  const head = el('div', null, 'row');
+  const author = '@' + r.target_username;
+  head.append(url ? link(author, url) : el('span', author), pill(example ? ['Прыклад', 'blue'] : replyBadge(r)));
+  const top = el('div', null, 'info');
+  top.append(head);
+  item.append(top);
+
+  const info = el('div', null, 'info');
+  const fallback = el('small', 'Фота недаступнае. Праверце арыгінал у Threads.');
+  const src = previewImage(r.target_media_url);
+  if (src) {
+    const image = el('img');
+    image.loading = 'lazy';
+    image.referrerPolicy = 'no-referrer';
+    image.alt = 'Фота з допісу ' + author;
+    image.onerror = () => image.replaceWith(fallback);
+    image.src = src;
+    if (url) {
+      const original = link('', url);
+      original.append(image);
+      item.append(original);
+    } else item.append(image);
+  } else info.append(fallback);
+  if (r.target_text) info.append(el('p', r.target_text, 'caption'));
+  if (!example) info.append(el('small', time(r.sent_at || r.queued_at)));
+  if (r.status === 'failed') info.append(el('p', 'Threads: ' + (r.error || 'Памылка адпраўкі'), 'note warn'));
+  item.append(info);
+
+  const answer = el('div', null, 'answer');
+  if (r.text) answer.append(el('small', 'Камплімент'), el('strong', r.text));
+  if (example) {
+    answer.append(el('p', 'Гэта ўласны допіс клуба. Адпраўка недаступная.', 'note'));
+  } else if (r.status === 'preview' && r.day === data.today) {
+    const actions = el('div', null, 'row');
+    const send = button('Даслаць', () => {
+      send.textContent = 'Дасылаем…';
+      send.disabled = true;
+      run([{ action: 'reply_send', id: r.id, confirmed: true }], 'Камплімент дасланы ' + author);
+    }, 'primary');
+    send.disabled = !canSendReply(r, data.today, data.settings);
+    actions.append(button('Прапусціць', () =>
+      run([{ action: 'reply_skip', id: r.id }], 'Допіс прапушчаны')), send);
+    answer.append(actions);
+  }
+  item.append(answer);
+  return item;
+}
+
 function replies() {
   const filter = $('reply-filter').value;
-  const last = data.settings.compliments_last_run;
-  const parts = [];
-  if (!data.settings.compliments_enabled) parts.push('Камплімэнты выключаныя.');
-  parts.push(
-    `Кожны дзень з ${hourLabel(data.settings.compliment_hour)}: да ${data.settings.compliments_per_day} папулярных фота па запыце «${data.settings.search_query}», па 2 у гадзіну.`,
-  );
-  if (last) parts.push(`Апошні пошук ${time(last.at)}: знойдзена ${last.found}, падыходзіць ${last.eligible}, у чарзе ${last.queued}.`);
+  const s = data.settings;
+  const last = s.compliments_last_run;
+  const today = data.replies.filter((r) => r.day === data.today);
+  const parts = [s.compliments_enabled
+    ? `З ${hourLabel(s.compliment_hour)} шукаем да ${s.compliments_per_day} допісаў за дзень па запыце «${s.search_query}».`
+    : 'Камплімэнты выключаныя.'];
+  parts.push('«Даслаць» адразу публікуе адказ у Threads. Карткі даступныя да поўначы (' + s.timezone + ').');
+  if (last) parts.push(`Апошні пошук ${time(last.at)} · знойдзена ${last.found}, падыходзіць ${last.eligible}.`);
   $('compliment-summary').textContent = parts.join(' ');
-  const rows = data.replies
-    .filter((r) => (filter ? r.status === filter : r.status !== 'skipped'))
-    .sort((a, b) => b.queued_at.localeCompare(a.queued_at));
-  $('replies').replaceChildren(
-    ...(rows.length
-      ? rows.map((r) => {
-          const item = el('div', null, 'item');
-          const left = el('div');
-          const head = el('div', null, 'row');
-          head.style.justifyContent = 'flex-start';
-          head.append(el('time', time(r.sent_at || r.queued_at)));
-          const url = safeThreads(r.target_permalink);
-          head.append(url ? link('@' + r.target_username, url) : el('span', '@' + r.target_username));
-          head.append(pill(replyBadge(r)));
-          left.append(head);
-          if (r.text) left.append(el('p', '«' + r.text + '»'));
-          if (r.target_text) left.append(el('small', r.target_text.length > 160 ? r.target_text.slice(0, 160) + '…' : r.target_text));
-          if (r.status === 'failed' && r.error) left.append(el('p', 'Threads: ' + r.error, 'note warn'));
-          item.append(left);
-          return item;
-        })
-      : [el('p', 'Пакуль нічога няма.', 'muted')]),
-  );
+  $('reply-search').hidden = !!today.length;
+  $('reply-search').disabled = !s.connected || !s.compliments_enabled || !!s.compliments_paused_reason || !s.compliments_per_day;
+  const rows = filter && filter !== 'preview'
+    ? data.replies.filter((r) => r.status === filter).sort((a, b) => b.queued_at.localeCompare(a.queued_at))
+    : today.filter((r) => !filter || r.status === 'preview');
+  const cards = rows.map((r) => replyCard(r));
+  if (!filter && !today.length && last?.example) {
+    cards.push(replyCard(last.example, true));
+    $('compliment-summary').textContent += ' Знойдзены толькі допісы клуба. Для пошуку чужых допісаў патрэбнае адабрэнне Meta.';
+  }
+  $('replies').replaceChildren(...(cards.length ? cards : [el('p', filter ? 'Няма такіх допісаў.' : 'Пакуль няма допісаў для прагляду.', 'muted')]));
 }
 
 function phrases() {
@@ -540,7 +581,7 @@ $('save-settings').onclick = () => {
     compliments_per_day: Number($('compliments_per_day').value),
     search_query: $('search_query').value.trim(),
   };
-  if (data && data.settings.dry_run && !payload.dry_run && !confirm('Выключыць тэставы рэжым? Допісы і камплімэнты пачнуць адпраўляцца.')) return;
+  if (data && data.settings.dry_run && !payload.dry_run && !confirm('Выключыць тэставы рэжым? Допісы пачнуць публікавацца па раскладзе. Камплімэнты вы дасылаеце ўручную.')) return;
   run([payload], 'Налады захаваныя', () => (settingsDirty = false));
 };
 $('phrase-add').onclick = () => {
@@ -554,6 +595,10 @@ $('connect').onclick = () => {
   run([{ action: 'connect', token }], 'Акаўнт Threads падключаны', () => ($('token').value = ''));
 };
 $('reply-filter').onchange = replies;
+$('reply-search').onclick = () => {
+  $('reply-filter').value = '';
+  run([{ action: 'reply_search' }], 'Пошук завершаны');
+};
 $('login').onsubmit = (e) => {
   e.preventDefault();
   key = $('key').value.trim();

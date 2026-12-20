@@ -219,6 +219,35 @@
         gap: 10px;
         overflow-wrap: anywhere;
       }
+      #replies img {
+        width: 100%;
+        display: block;
+        aspect-ratio: 4 / 3;
+        object-fit: contain;
+        background: #070b16;
+      }
+      #replies .info {
+        padding: 14px 16px;
+      }
+      #replies .row {
+        justify-content: space-between;
+      }
+      #replies .answer {
+        margin-top: auto;
+        padding: 0 16px 16px;
+        overflow-wrap: anywhere;
+      }
+      #replies strong {
+        display: block;
+        white-space: pre-wrap;
+        margin: 4px 0 14px;
+        font-size: 18px;
+      }
+      #replies .caption {
+        white-space: pre-wrap;
+        max-height: 9em;
+        overflow: auto;
+      }
       .actions {
         margin-top: auto;
         padding: 0 16px 16px;
@@ -387,17 +416,18 @@
         </details>
 
         <h2>Камплімэнты</h2>
+        <p id="compliment-summary" class="tabs"></p>
         <div class="row tabs">
-          <p id="compliment-summary"></p>
+          <button id="reply-search">Шукаць зараз</button>
           <select id="reply-filter" aria-label="Фільтр кампліментаў">
-            <option value="">Усе, акрамя прапушчаных</option>
+            <option value="">Сёння</option>
+            <option value="preview">Чакаюць рашэння</option>
             <option value="sent">Адпраўленыя</option>
-            <option value="queued">У чарзе</option>
             <option value="failed">Памылкі</option>
             <option value="skipped">Прапушчаныя</option>
           </select>
         </div>
-        <div id="replies" class="list scroll"></div>
+        <div id="replies" class="grid"></div>
 
         <h2>Фразы</h2>
         <div id="phrase-tabs" class="row tabs" role="tablist"></div>
@@ -444,9 +474,9 @@
             <label class="check"><input id="compliments_enabled" type="checkbox" /> Камплімэнты</label>
             <label class="check"><input id="dry_run" type="checkbox" /> Тэставы рэжым (нічога не адпраўляць)</label>
             <label>Час допісаў<select id="post_hour"></select></label>
-            <label>Пачатак кампліментаў<select id="compliment_hour"></select></label>
+            <label>Час пошуку допісаў<select id="compliment_hour"></select></label>
             <label>Часавы пояс<input id="timezone" list="zones" autocomplete="off" /></label>
-            <label>Кампліментаў у дзень<input id="compliments_per_day" type="number" min="0" max="25" /></label>
+            <label>Допісаў для прагляду ў дзень<input id="compliments_per_day" type="number" min="0" max="25" /></label>
             <label>Пошук у Threads<input id="search_query" maxlength="100" /></label>
             <button id="save-settings" class="primary">Захаваць налады</button>
           </div>
@@ -482,6 +512,6 @@
         <button id="confirm" class="primary">Апублікаваць у Threads</button><button id="cancel">Скасаваць</button>
       </div>
     </dialog>
-    <script type="module" src="./app.mjs"></script>
+    <script type="module" src="./app.mjs?v=manual1"></script>
   </body>
 </html>
