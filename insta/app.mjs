@@ -80,7 +80,7 @@ async function run(action = 'list', row) {
       }
     }
     const data = await request({ action: 'list' });
-    rows = data.rows.map((r) => describe(r, data.since));
+    rows = data.rows.map((r) => describe(r));
     removals = data.removals;
     sessionStorage.setItem('insta-key', key);
     $('login').hidden = true;

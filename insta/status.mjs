@@ -20,7 +20,7 @@ export const groups = {
   },
 };
 
-export function describe(row, since) {
+export function describe(row) {
   const collab =
     row.consent !== 'named' ? 'none' : row.collab == null ? 'waiting' : row.collab ? 'yes' : 'no';
   const uncertain = row.started && !row.finished && !row.post;
@@ -53,13 +53,11 @@ export function describe(row, since) {
   else if (state === 'pending' || state === 'error') {
     reason = row.finished
       ? 'Публікацыя ўжо апрацаваная'
-      : row.day < since
-        ? 'Да пачатку публікацый клуба'
-        : row.consent === 'waiting'
-          ? 'Патрэбны адказ аўтара'
-          : row.consent === 'no'
-            ? 'Аўтар адмовіўся'
-            : 'Фота не адпавядае ўмовам публікацыі або няма дазволу на гэты файл';
+      : row.consent === 'waiting'
+        ? 'Патрэбны адказ аўтара'
+        : row.consent === 'no'
+          ? 'Аўтар адмовіўся'
+          : 'Фота не адпавядае ўмовам публікацыі або няма дазволу на гэты файл';
   }
   return { ...row, collab, state, ready, invite, task, reason };
 }

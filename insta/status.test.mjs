@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { describe, postLink } from './status.mjs';
-const item = (changes) =>
-  describe({ day: '2027-01-03', consent: 'named', eligible: true, ...changes }, '2027-01-01');
+const item = (changes) => describe({ day: '2026-12-03', consent: 'named', eligible: true, ...changes });
 test('consent and collaboration are independent', () => {
   for (const collab of [true, false, null]) assert.ok(item({ collab }).ready);
   for (const consent of ['waiting', 'no']) assert.ok(!item({ consent }).ready);
