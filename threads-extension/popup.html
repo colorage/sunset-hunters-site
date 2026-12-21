@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="be">
+  <head>
+    <meta charset="utf-8" />
+    <title>Sunset Hunters · Threads Compliments</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">Sunset Hunters Club</div>
+      <h1>🌅 Кампліменты для Threads</h1>
+    </header>
+
+    <section class="card stats-row">
+      <div>
+        <div class="label">Сёння адпраўлена</div>
+        <div id="today-stats" class="big">0 / 10</div>
+      </div>
+      <label class="goal-wrap">
+        <span>Мэта / дзень</span>
+        <input id="daily-goal" type="number" min="1" max="100" />
+      </label>
+    </section>
+
+    <section class="card">
+      <label class="toggle-row">
+        <input id="auto-send" type="checkbox" />
+        <span>Адпраўляць камплімент адразу па кліку</span>
+      </label>
+      <label class="toggle-row toggle-gap">
+        <input id="hide-replied" type="checkbox" />
+        <span>Хаваць са стужкі допісы, на якія ўжо адказалі</span>
+      </label>
+      <div id="hidden-count" class="row-sub"></div>
+      <label class="toggle-row toggle-gap">
+        <input id="recent-only" type="checkbox" />
+        <span>У сваіх стужках (Custom feeds) — толькі допісы за апошнія 24 гадзіны</span>
+      </label>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2 id="authors-title">Апошнія аўтары (30 дзён)</h2>
+      </div>
+      <div id="authors-list" class="scroll-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2 id="phrases-title">Фразы (0)</h2>
+        <button id="restore-defaults" type="button" class="secondary small">Дадаць стандартныя</button>
+      </div>
+      <form id="add-phrase-form" class="add-row">
+        <input
+          id="phrase-input"
+          type="text"
+          maxlength="480"
+          placeholder="Новая фраза (без спасылак і @)"
+        />
+        <button type="submit" class="primary">Дадаць</button>
+      </form>
+      <div id="phrase-error" class="error" hidden></div>
+      <div id="phrases-list" class="scroll-list"></div>
+    </section>
+
+    <script src="phrases.js"></script>
+    <script src="logic.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

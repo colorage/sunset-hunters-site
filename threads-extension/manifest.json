@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Sunset Hunters · Threads Compliments",
+  "version": "1.4.0",
+  "description": "One-click compliment replies for @sunsethunters.club on Threads.",
+  "permissions": ["storage"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Sunset Hunters · Threads Compliments"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://threads.com/*",
+        "https://www.threads.com/*",
+        "https://threads.net/*",
+        "https://www.threads.net/*"
+      ],
+      "js": ["phrases.js", "logic.js", "content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
