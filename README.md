@@ -65,3 +65,13 @@ The Threads token is pasted once under «Падключэнне» and stays on t
 To preview locally, serve this folder and open
 `http://localhost:<port>/threads/?api=http://localhost:<stub-port>/threads` (the `api` override
 works only on localhost). Run `node --test threads/*.test.mjs` for the display rules.
+
+## Collaborations (`/collab`)
+
+`collab/index.html` is a private, `noindex` outreach list with three tables: #sunset authors (at least
+5 of their own #sunset photos in 30 days), app reviewers and design bloggers, each with a status.
+It holds no data itself: it calls the `admin-collab` Edge Function (app repository) with the separate
+`COLLAB_ADMIN_SECRET`, kept in session storage. Never commit the list of people to this public site.
+
+To preview locally, open `http://localhost:<port>/collab/?api=http://localhost:<stub-port>/admin-collab`
+(the `api` override works only on localhost). Run `node --test collab/*.test.mjs` for the display rules.
