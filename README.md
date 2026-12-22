@@ -8,6 +8,12 @@ confirmation parameters to the app and offers a manual return if automatic openi
 is blocked. A matching source copy lives in the app repository's `site/` folder.
 Run the handoff checks with `node --test auth-callback.test.mjs`.
 
+## Web app (`/app`)
+
+`app/` is the built web version of the app. Don't edit it here: in the app repository run
+`npm run web:build`, then replace this folder with the contents of `dist/web`. `.nojekyll` must
+stay at the site root, otherwise GitHub Pages leaves out the `_expo` and `node_modules` folders.
+
 ## Globe rendering
 
 The globe uses locally hosted Natural Earth 1:110m land polygons, sampled into

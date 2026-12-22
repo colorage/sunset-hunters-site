@@ -22,6 +22,7 @@
     .primary { color: #26142a; background: #ffad68; }
     .stores { display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); margin: 14px 0; }
     .store { color: #fff6ec; background: #49365e; }
+    .browser { margin-top: 8px; }
     [hidden] { display: none; }
     .heading { color: #ffad68; font-weight: 650; margin: 0 0 10px; }
   </style>
@@ -34,7 +35,8 @@
     <section id="photo" hidden>
       <p>Open it in the app to see the photo and the hunter who took it.</p>
       <a class="primary" id="open-app" href="sunsethunters://photo">Open in Sunset Hunters Club</a>
-      <p>New to the club? Install the app, sign in, then open this link again.</p>
+      <a class="store browser" id="open-web" href="/app/">Open in browser</a>
+      <p>New to the club? Install the app or continue in the browser, sign in, then open this link again.</p>
     </section>
     <div class="stores">
       <a class="store" href="https://apps.apple.com/app/sunset-hunters/id6755496827">App Store</a>
@@ -47,6 +49,7 @@
       document.getElementById('missing').hidden = true;
       document.getElementById('photo').hidden = false;
       document.getElementById('open-app').href = `sunsethunters://photo?photo=${encodeURIComponent(id)}`;
+      document.getElementById('open-web').href = `/app/?photo=${encodeURIComponent(id)}`;
     }
   </script>
 </body>

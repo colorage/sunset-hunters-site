@@ -135,6 +135,14 @@
       outline: 3px solid var(--gold);
       outline-offset: 3px;
     }
+    .btn-quiet {
+      margin-top: 12px;
+      background: transparent;
+      border: 1px solid var(--line);
+    }
+    .btn-quiet:active {
+      background: var(--line);
+    }
     .hint {
       margin: 16px 0 0;
       font-size: 13px;
@@ -179,6 +187,7 @@
     <h1 id="title">Email confirmed</h1>
     <p id="subtitle">Your email address is verified. Tap below to open Sunset Hunters Club and continue.</p>
     <a id="open-btn" class="btn" href="sunsethunters://verify-email">Open Sunset Hunters Club</a>
+    <a id="web-btn" class="btn btn-quiet" href="/app/">Continue in browser</a>
     <p id="hint" class="hint">If the app does not open automatically, you can return to Sunset Hunters Club and sign in with your email and password.</p>
   </main>
   <footer>Sunny from Sunset Hunters Club &middot; <a href="https://sunsethunters.club/">sunsethunters.club</a></footer>
@@ -206,6 +215,7 @@
       var titleEl = document.getElementById('title');
       var subtitleEl = document.getElementById('subtitle');
       var openBtn = document.getElementById('open-btn');
+      var webBtn = document.getElementById('web-btn');
       var hintEl = document.getElementById('hint');
 
       var targetPath = 'verify-email';
@@ -245,8 +255,28 @@
       }
       var deepLink = 'sunsethunters://' + targetPath + suffix;
       openBtn.setAttribute('href', deepLink);
+      // An expired link has nothing to hand over: the web app just shows sign-in.
+      webBtn.setAttribute('href', error ? '/app/' : '/app/' + suffix);
 
-      if (!error && (accessToken || refreshToken || tokenHash || code || type)) {
+      // There is no desktop app, so computers continue in the browser. iPads say they are Macs.
+      var nav = window.navigator || {};
+      var desktop = !/android|iphone|ipad|ipod|mobile/i.test(nav.userAgent || 'mobile') && !(nav.maxTouchPoints > 1);
+      if (desktop) {
+        openBtn.hidden = true;
+        openBtn.style.display = 'none';
+        webBtn.className = 'btn';
+        if (type === 'recovery') {
+          webBtn.textContent = 'Choose a new password';
+        }
+        if (!error) {
+          subtitleEl.textContent = type === 'recovery'
+            ? 'Continue to choose a new password.'
+            : 'Continue to Sunset Hunters Club in your browser, or sign in on your phone.';
+          hintEl.textContent = 'You can also open Sunset Hunters Club on your phone and sign in there.';
+        }
+      }
+
+      if (!desktop && !error && (accessToken || refreshToken || tokenHash || code || type)) {
         setTimeout(function () {
           window.location.href = deepLink;
         }, 300);
