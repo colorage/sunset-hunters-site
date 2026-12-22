@@ -103,7 +103,10 @@ async function run(action = 'list', row) {
 function preview(r, publish) {
   $('preview').src = r.image;
   $('caption').textContent = publish
-    ? (r.credit ? 'З подпісам аўтара' : 'Ананімна') + ' · @sunsethunters.club\n\n' + r.caption
+    ? (r.credit ? 'З подпісам аўтара' : 'Ананімна') + ' · @sunsethunters.club\n' +
+      (r.collab === 'yes' && r.handle ? 'Запрашэнне на калабарацыю: @' + r.handle + '\n' : '') +
+      '\n' +
+      r.caption
     : r.day + ' · ' + (r.author || 'Удзельнік клуба');
   $('confirm').hidden = !publish;
   $('confirm').disabled = true;
