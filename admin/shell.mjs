@@ -7,8 +7,10 @@ const ANON_KEY =
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImptYW5xcmtpZGhscmRweHl6em5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE3NTk0OTEsImV4cCI6MjA3NzMzNTQ5MX0.sLhqfc3i2NEon_4ulCVx9Vro_Y8HmDFEJVvwutJbvqI';
 const PAGES = [
   ['/admin/', 'Статыстыка', 'Statistics'],
+  ['/admin/moderate/', 'Скаргі', 'Reports'],
   ['/admin/insta/', 'Instagram', 'Instagram'],
   ['/admin/threads/', 'Threads', 'Threads'],
+  ['/admin/collab/', 'Калабарацыі', 'Collaborations'],
 ];
 const COPY = {
   title: ['Уваход для адміністратара', 'Administrator sign-in'],
@@ -31,7 +33,7 @@ const { auth } = window.supabase.createClient(base, ANON_KEY, {
 });
 
 // The access keys these pages used before Google sign-in must not stay in the browser.
-for (const key of ['shc-stats-key', 'insta-key', 'threads-key']) {
+for (const key of ['shc-stats-key', 'insta-key', 'threads-key', 'collab-key', 'report-review-key']) {
   localStorage.removeItem(key);
   sessionStorage.removeItem(key);
 }

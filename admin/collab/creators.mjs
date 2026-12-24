@@ -1,4 +1,3 @@
-const PROD_API = 'https://jmanqrkidhlrdpxyzzno.supabase.co/functions/v1/admin-collab';
 export const MIN_SUNSET_POSTS = 5;
 export const lists = {
   sunset: { label: '#sunset', platforms: ['instagram', 'threads'] },
@@ -39,11 +38,6 @@ const editable = [
   'note',
 ];
 
-export function apiFrom(location) {
-  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const override = local && new URLSearchParams(location.search).get('api');
-  return override && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(override) ? override : PROD_API;
-}
 export function localDay(date = new Date()) {
   const two = (n) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;

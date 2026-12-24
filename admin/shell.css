@@ -110,17 +110,20 @@
 .adm-status:empty {
   display: none;
 }
-@media (max-width: 720px) {
+@media (max-width: 1080px) {
   .adm-email {
     display: none;
   }
+}
+@media (max-width: 940px) {
   .adm-tabs {
     order: 1;
+    flex-wrap: wrap;
     flex: 1 0 100%;
   }
   .adm-tabs a {
-    flex: 1;
+    flex: 1 1 auto;
     text-align: center;
-    padding: 6px 8px;
+    padding: 6px 10px;
   }
 }

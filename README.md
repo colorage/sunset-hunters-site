@@ -33,15 +33,15 @@ Run geographic and terminator checks with `node --test globe-math.test.mjs`.
 
 ## Admin (`/admin`)
 
-`/admin/` (statistics), `/admin/insta/` and `/admin/threads/` are private, `noindex` pages with one
-Google sign-in and one navigation bar, both in `admin/shell.mjs`. Sign-in goes through Supabase Auth and
+`/admin/` (statistics), `/admin/moderate/` (reports), `/admin/insta/`, `/admin/threads/` and
+`/admin/collab/` are private, `noindex` pages with one Google sign-in and one navigation bar, both in `admin/shell.mjs`. Sign-in goes through Supabase Auth and
 the session is kept apart from the member's own one in `/app`. The pages hold no data and decide nothing:
 the Edge Functions answer only accounts whose Google address is in the `ADMIN_GOOGLE_EMAILS` secret (app
-repository, `docs/admin-access.md`). The old `/stats/`, `/insta/` and `/threads/` addresses redirect, but
+repository, `docs/admin-access.md`). The old `/stats/`, `/moderate/`, `/insta/`, `/threads/` and `/collab/` addresses redirect, but
 `/threads/?code=…` stays put because Meta returns there when a Threads token is renewed.
 
 `admin/vendor/` holds an unmodified copy of `dist/umd/supabase.js` from `@supabase/supabase-js` (MIT).
-To update it, replace the file and the version in its name in all three pages.
+To update it, replace the file and the version in its name in all five pages.
 
 To preview locally, serve this folder and open `http://localhost:<port>/admin/?api=http://localhost:<stub-port>`
 (the `api` override works only on localhost). The stub stands in for the whole Supabase project: `/auth/v1/…`
@@ -76,12 +76,13 @@ phrase library, country queue and schedule settings. It holds no data itself: it
 the `threads` Edge Function (app repository, `supabase/functions/threads`, see
 `docs/threads-automation.md`). The Threads token is pasted once under «Падключэнне» and stays on the server.
 
-## Collaborations (`/collab`)
+### Collaborations
 
-`collab/index.html` is a private, `noindex` outreach list with three tables: #sunset authors (at least
+`admin/collab/index.html` is an outreach list with three tables: #sunset authors (at least
 5 of their own #sunset photos in 30 days), app reviewers and design bloggers, each with a status.
-It holds no data itself: it calls the `admin-collab` Edge Function (app repository) with the separate
-`COLLAB_ADMIN_SECRET`, kept in session storage. Never commit the list of people to this public site.
+It calls the `admin-collab` Edge Function (app repository). Never commit the list of people to this public site.
 
-To preview locally, open `http://localhost:<port>/collab/?api=http://localhost:<stub-port>/admin-collab`
-(the `api` override works only on localhost). Run `node --test collab/*.test.mjs` for the display rules.
+### Reports
+
+`admin/moderate/` lists open reports about photos, avatars and members. It calls the `report-review`
+Edge Function (app repository); every decision needs a note for the moderation log.

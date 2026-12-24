@@ -1,3 +1,4 @@
+import { adminFetch, SignedOut, startAdmin } from '../shell.mjs';
 const $ = (id) => document.getElementById(id);
 const types = { all: 'Усе', photo: 'Фота', avatar: 'Аватары', user: 'Профілі' };
 const reasons = {
@@ -28,10 +29,7 @@ const decisions = {
     'Карыстальнік страціць доступ да дадатку. Усе яго бачныя фота будуць схаваныя.',
   ],
 };
-const api = 'https://jmanqrkidhlrdpxyzzno.supabase.co/functions/v1/report-review';
-const storage = 'report-review-key';
-let key = sessionStorage.getItem(storage),
-  rows = [],
+let rows = [],
   type = 'all',
   pending = false;
 const date = new Intl.DateTimeFormat('be', { dateStyle: 'medium', timeStyle: 'short' });
@@ -156,15 +154,20 @@ function render() {
   }
 }
 async function request(payload) {
-  const response = await fetch(api, {
+  const response = await adminFetch('report-review', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-    redirect: 'error',
-    cache: 'no-store',
   });
   if (!response.ok) throw Error(String(response.status));
   return response.json();
+}
+function reset() {
+  rows = [];
+  for (const id of ['tabs', 'summary', 'cases', 'title', 'description', 'notice']) $(id).replaceChildren();
+  $('search').value = '';
+  $('modal').close();
+  $('dashboard').hidden = true;
 }
 async function run(payload) {
   if (pending) return;
@@ -179,7 +182,7 @@ async function run(payload) {
         await request(payload);
         message = 'Рашэнне захавана';
       } catch (e) {
-        if (e.message === '401') throw e;
+        if (e instanceof SignedOut) throw e;
         message =
           e.message === '409'
             ? 'Скаргі змяніліся. Праверце картку яшчэ раз.'
@@ -188,22 +191,13 @@ async function run(payload) {
     }
     const result = await request({ action: 'list' });
     rows = result.rows;
-    sessionStorage.setItem(storage, key);
-    $('key').value = '';
-    $('session').hidden = $('dashboard').hidden = false;
-    $('login').hidden = true;
+    $('dashboard').hidden = false;
     render();
     $('notice').textContent = message;
   } catch (e) {
-    if (e.message === '401') {
-      sessionStorage.removeItem(storage);
-      $('key').value = '';
-      $('notice').textContent = 'Няправільны ключ доступу';
-    } else $('notice').textContent = message + ' Не ўдалося загрузіць скаргі. Паўтарыце спробу.';
-    $('dashboard').hidden = true;
-    $('login').hidden = false;
-    $('cases').replaceChildren();
-    rows = [];
+    if (e instanceof SignedOut) return;
+    reset();
+    $('notice').textContent = message + ' Не ўдалося загрузіць скаргі. Паўтарыце спробу.';
   } finally {
     pending = false;
     $('dashboard').inert = false;
@@ -212,17 +206,6 @@ async function run(payload) {
 }
 for (const [id, label] of Object.entries(reasons)) $('reason').add(new Option(label, id));
 $('search').oninput = $('sort').onchange = $('reason').onchange = render;
-$('login').onsubmit = (e) => {
-  e.preventDefault();
-  if (!pending) {
-    key = $('key').value.trim();
-    run();
-  }
-};
-$('logout').onclick = () => {
-  sessionStorage.removeItem(storage);
-  location.reload();
-};
 $('refresh').onclick = () => run();
 $('note').oninput = () => ($('submit').disabled = !$('note').value.trim());
 $('cancel').onclick = () => $('modal').close();
@@ -231,4 +214,4 @@ $('modal').onclose = () => {
   $('note').value = '';
   $('submit').onclick = null;
 };
-if (key) run();
+startAdmin({ content: $('page'), load: () => run(), reset });

@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  apiFrom,
   belowRule,
   compact,
   countStatuses,
@@ -36,13 +35,9 @@ test('the first outreach sets the contact date once', () => {
   );
   assert.equal(withStatus(rows[0], 'unfit', '2026-12-22').contacted_at, undefined);
 });
-test('links and the API override are restricted', () => {
+test('links are restricted', () => {
   assert.equal(safeUrl('javascript:alert(1)'), null);
   assert.equal(profileUrl('threads', '@sky'), 'https://www.threads.com/@sky');
-  const api = '?api=http://localhost:9/x';
-  assert.equal(apiFrom({ hostname: 'localhost', search: api }), 'http://localhost:9/x');
-  assert.match(apiFrom({ hostname: 'sunsethunters.club', search: api }), /^https:/);
-  assert.match(apiFrom({ hostname: 'localhost', search: '?api=https://evil.example/' }), /supabase\.co/);
 });
 test('save sends only editable fields', () => {
   const sent = payload({ ...rows[0], id: 'x', updated_at: 'y' });

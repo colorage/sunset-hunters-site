@@ -1,5 +1,5 @@
+import { adminFetch, SignedOut, startAdmin } from '../shell.mjs';
 import {
-  apiFrom,
   belowRule,
   compact,
   countStatuses,
@@ -16,10 +16,8 @@ import {
   withStatus,
 } from './creators.mjs';
 const $ = (id) => document.getElementById(id);
-const api = apiFrom(location);
 const form = $('form').elements;
-let key = sessionStorage.getItem('collab-key'),
-  rows = [],
+let rows = [],
   list = 'sunset',
   editing = null,
   busy = false;
@@ -44,34 +42,30 @@ function link(text, href) {
   return a;
 }
 async function request(body) {
-  const res = await fetch(api, {
+  const res = await adminFetch('admin-collab', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-    cache: 'no-store',
-    redirect: 'error',
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw Object.assign(new Error(String(res.status)), { reason: data.error });
   return data;
 }
-function logout(message = '') {
-  sessionStorage.removeItem('collab-key');
-  key = null;
+function reset() {
   rows = [];
+  editing = null;
   $('table').replaceChildren();
   $('counts').replaceChildren();
-  if ($('editor').open) $('editor').close();
-  $('session').hidden = $('dashboard').hidden = true;
-  $('login').hidden = false;
-  $('key').value = '';
-  $('notice').textContent = message;
+  $('form').reset();
+  $('editor').close();
+  $('dashboard').hidden = true;
+  $('notice').textContent = '';
 }
 // Runs one request at a time. Returns true when it succeeded.
 async function run(work, progress, done = '') {
   if (busy) return false;
   busy = true;
-  $('dashboard').inert = $('session').inert = $('form').inert = $('login').inert = true;
+  $('dashboard').inert = $('refresh').inert = $('form').inert = true;
   $('notice').textContent = progress;
   $('form-error').textContent = '';
   try {
@@ -79,6 +73,7 @@ async function run(work, progress, done = '') {
     $('notice').textContent = done;
     return true;
   } catch (e) {
+    if (e instanceof SignedOut) return false;
     const message =
       e.reason === 'duplicate'
         ? 'Гэты профіль ужо ёсць у табліцы.'
@@ -87,24 +82,18 @@ async function run(work, progress, done = '') {
           : e.message === '400'
             ? 'Праверце палі: нейкае значэнне не падыходзіць.'
             : 'Не атрымалася. Праверце злучэнне і паспрабуйце яшчэ раз.';
-    if (e.message === '401') logout('Няправільны ключ доступу');
-    else {
-      $('notice').textContent = message;
-      $('form-error').textContent = message;
-    }
+    $('notice').textContent = message;
+    $('form-error').textContent = message;
     return false;
   } finally {
     busy = false;
-    $('dashboard').inert = $('session').inert = $('form').inert = $('login').inert = false;
+    $('dashboard').inert = $('refresh').inert = $('form').inert = false;
   }
 }
 const load = () =>
   run(async () => {
     rows = (await request({ action: 'list' })).rows;
-    sessionStorage.setItem('collab-key', key);
-    $('login').hidden = true;
-    $('key').value = '';
-    $('session').hidden = $('dashboard').hidden = false;
+    $('dashboard').hidden = false;
     render();
   }, 'Абнаўленне…');
 async function save(row, done) {
@@ -118,7 +107,7 @@ async function save(row, done) {
     'Захоўваецца…',
     done,
   );
-  if (key) render();
+  if (!$('page').hidden) render(); // A failed change puts the old value back.
   return ok;
 }
 function options(select, entries, empty) {
@@ -278,10 +267,4 @@ $('add').onclick = () => edit(null);
 $('cancel').onclick = () => $('editor').close();
 $('today').onclick = () => (form.checked_at.value = localDay());
 $('refresh').onclick = load;
-$('logout').onclick = () => logout();
-$('login').onsubmit = (e) => {
-  e.preventDefault();
-  key = $('key').value.trim();
-  load();
-};
-if (key) load();
+startAdmin({ content: $('page'), load, reset });
