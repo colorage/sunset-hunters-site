@@ -1,7 +1,7 @@
+import { adminFetch, SignedOut, startAdmin } from '../shell.mjs';
 import { setLanguage, t } from './i18n.mjs';
 import {
   actionsFor,
-  apiFrom,
   count,
   formatDay,
   HINTS,
@@ -18,13 +18,10 @@ import {
   sourceNote,
   TAGS,
   THEMES,
-} from './week.mjs?v=lang1';
+} from './week.mjs';
 
 const $ = (id) => document.getElementById(id);
-const api = apiFrom(location);
-const storage = 'threads-key';
-let key = sessionStorage.getItem(storage),
-  data = null,
+let data = null,
   busy = false,
   kind = 'compliment',
   settingsDirty = false;
@@ -105,12 +102,10 @@ const time = (iso) => {
 const safeThreads = (url) => (typeof url === 'string' && /^https:\/\/(www\.)?threads\.(net|com)\//.test(url) ? url : null);
 
 async function request(payload) {
-  const res = await fetch(api, {
+  const res = await adminFetch('threads', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-    cache: 'no-store',
-    redirect: 'error',
   });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
@@ -121,17 +116,17 @@ async function request(payload) {
   return body;
 }
 
-function logout() {
-  sessionStorage.removeItem(storage);
-  key = null;
+function reset() {
   data = null;
+  settingsDirty = false;
   edits.clear();
   phraseEdits.clear();
   for (const id of ['alerts', 'counts', 'week', 'history', 'replies', 'phrases', 'next-countries', 'used-countries', 'next-cities', 'used-cities'])
     $(id).replaceChildren();
-  $('session').hidden = $('dashboard').hidden = true;
-  $('login').hidden = false;
-  $('key').value = '';
+  $('dashboard').hidden = true;
+  $('modal').close();
+  $('modal-text').textContent = '';
+  $('notice').textContent = '';
   $('token').value = '';
 }
 
@@ -148,15 +143,13 @@ async function run(payloads = [{ action: 'list' }], done = '', after) {
     after?.();
     notice = done;
   } catch (e) {
-    if (e.status === 401) {
-      logout();
-      $('notice').textContent = message('', 401);
+    if (e instanceof SignedOut) {
       busy = false;
       $('language').inert = false;
       $('dashboard').inert = false;
       return;
     }
-    notice = message(e.message, e.status);
+    notice = message(e.message);
     try {
       data = await request({ action: 'list' });
     } catch {
@@ -164,10 +157,7 @@ async function run(payloads = [{ action: 'list' }], done = '', after) {
     }
   }
   if (data) {
-    sessionStorage.setItem(storage, key);
-    $('login').hidden = true;
-    $('key').value = '';
-    $('session').hidden = $('dashboard').hidden = false;
+    $('dashboard').hidden = false;
     render();
   }
   $('notice').textContent = notice;
@@ -645,13 +635,11 @@ $('reply-search').onclick = () => {
   $('reply-filter').value = '';
   run([{ action: 'reply_search' }], t('searchDone'));
 };
-$('login').onsubmit = (e) => {
-  e.preventDefault();
-  key = $('key').value.trim();
-  run();
-};
-$('logout').onclick = logout;
 $('refresh').onclick = () => run();
 $('cancel').onclick = () => $('modal').close();
 $('modal').onclose = () => ($('confirm').onclick = null);
-if (key) run();
+// The tabs lead to other pages, so leaving with unsaved edits asks first.
+window.addEventListener('beforeunload', (e) => {
+  if (edits.size || phraseEdits.size || settingsDirty) e.preventDefault();
+});
+startAdmin({ content: $('page'), load: () => run(), reset });

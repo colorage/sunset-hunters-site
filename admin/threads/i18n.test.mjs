@@ -12,7 +12,6 @@ test('interface strings switch both ways, defaulting to Belarusian', () => {
   assert.equal(postNote({ error: 'too_long' }), 'The text exceeds 500 characters.');
   assert.equal(replyBadge({ status: 'preview' })[0], 'Awaiting review');
   assert.equal(sourceNote({ kind: 'tuesday', source: { country_name: 'India' } }), 'Country · India');
-  assert.equal(message('', 401), 'Invalid access key');
   assert.equal(t('send'), 'Send');
   for (const key of [...Object.values(HINTS), ...Object.values(THEMES), ...Object.values(KINDS)]) {
     assert.doesNotMatch(t(key), /\p{Script=Cyrillic}/u);

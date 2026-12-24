@@ -31,29 +31,38 @@ Twilight glow is an artistic treatment, not a forecast of sky conditions.
 Serve this folder over HTTP (for example, `python3 -m http.server 4173`) to preview.
 Run geographic and terminator checks with `node --test globe-math.test.mjs`.
 
-## Admin statistics (`/stats`)
+## Admin (`/admin`)
 
-`stats/index.html` is a private, `noindex` dashboard with DAU/WAU/MAU, growth, retention,
+`/admin/` (statistics), `/admin/insta/` and `/admin/threads/` are private, `noindex` pages with one
+Google sign-in and one navigation bar, both in `admin/shell.mjs`. Sign-in goes through Supabase Auth and
+the session is kept apart from the member's own one in `/app`. The pages hold no data and decide nothing:
+the Edge Functions answer only accounts whose Google address is in the `ADMIN_GOOGLE_EMAILS` secret (app
+repository, `docs/admin-access.md`). The old `/stats/`, `/insta/` and `/threads/` addresses redirect, but
+`/threads/?code=…` stays put because Meta returns there when a Threads token is renewed.
+
+`admin/vendor/` holds an unmodified copy of `dist/umd/supabase.js` from `@supabase/supabase-js` (MIT).
+To update it, replace the file and the version in its name in all three pages.
+
+To preview locally, serve this folder and open `http://localhost:<port>/admin/?api=http://localhost:<stub-port>`
+(the `api` override works only on localhost). The stub stands in for the whole Supabase project: `/auth/v1/…`
+and `/functions/v1/…`. Without a stub, sign-in on localhost returns to the live site.
+Run `node --test admin/*.test.mjs admin/*/*.test.mjs` for the address and display rules.
+
+### Statistics
+
+`admin/index.html` is a dashboard with DAU/WAU/MAU, growth, retention,
 churn, engagement, acquisition sources and photo counts. It holds no data itself: it asks the
-`admin-stats` Supabase Edge Function (app repository, `supabase/functions/admin-stats`) with the
-`STATS_ADMIN_SECRET` key typed on the login screen. The key stays in the browser's session
-storage, or local storage when "remember" is ticked. Metric definitions are on the page under
-"Як лічацца метрыкі".
+`admin-stats` Supabase Edge Function (app repository, `supabase/functions/admin-stats`).
+Metric definitions are on the page under "Як лічацца метрыкі".
 
-To preview locally against a stub, serve this folder and open
-`http://localhost:<port>/stats/?api=http://localhost:<stub-port>/admin-stats` (the `api`
-override works only on localhost).
+### Instagram moderation
 
-## Instagram moderation
+`admin/insta/` calls the `admin-insta` Edge Function. Deploy the companion app migration and
+Edge Functions as described in the app's `docs/instagram-publication.md` before using it.
 
-Serve `/insta/` over HTTP. The page uses the separate `INSTA_ADMIN_SECRET`
-in session storage. Deploy the companion app migration and Edge Functions
-as described in the app's `docs/instagram-publication.md` before using it.
-Run `node --test insta/*.test.mjs` for the status rules.
+### Threads automation
 
-## Threads automation (`/threads`)
-
-`threads/index.html` is a private, `noindex` dashboard for the club's Threads account. It shows
+`admin/threads/index.html` is a dashboard for the club's Threads account. It shows
 the rolling week of text posts (Mon next feature, Tue country without photos, Wed best sunset
 memory, Thu fact, Fri best spot in a city, Sat new features, Sun community update). Each one can
 be edited, regenerated, skipped or published now. Saturday publishes only with the Publish button.
@@ -65,12 +74,7 @@ at midnight. «Шукаць зараз» runs the search before the first batch 
 can appear as a read-only example while Meta approval is pending. The page also shows the
 phrase library, country queue and schedule settings. It holds no data itself: it calls
 the `threads` Edge Function (app repository, `supabase/functions/threads`, see
-`docs/threads-automation.md`) with the separate `THREADS_ADMIN_SECRET`, kept in session storage.
-The Threads token is pasted once under «Падключэнне» and stays on the server.
-
-To preview locally, serve this folder and open
-`http://localhost:<port>/threads/?api=http://localhost:<stub-port>/threads` (the `api` override
-works only on localhost). Run `node --test threads/*.test.mjs` for the display rules.
+`docs/threads-automation.md`). The Threads token is pasted once under «Падключэнне» and stays on the server.
 
 ## Collaborations (`/collab`)
 

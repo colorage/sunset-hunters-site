@@ -2,14 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   actionsFor,
-  apiFrom,
   count,
   formatDay,
   message,
   pollOptions,
   postBadge,
   postNote,
-  PROD_API,
   replyBadge,
   previewImage,
   canSendReply,
@@ -66,18 +64,7 @@ test('notes explain blocked drafts and uncertain failures', () => {
   );
   assert.deepEqual(replyBadge({ status: 'skipped', error: 'not_sunset' }), ['Не захад', '']);
   assert.deepEqual(replyBadge({ status: 'sent' }), ['Адпраўлена', 'green']);
-  assert.equal(message('anything', 401), 'Няправільны ключ доступу');
   assert.match(message('dry_run', 409), /тэставы рэжым/i);
-});
-
-test('the API override works only for a local preview pointing at localhost', () => {
-  const at = (href) => {
-    const url = new URL(href);
-    return apiFrom({ hostname: url.hostname, search: url.search });
-  };
-  assert.equal(at('http://localhost:4173/threads/?api=http://localhost:8787/threads'), 'http://localhost:8787/threads');
-  assert.equal(at('https://sunsethunters.club/threads/?api=http://localhost:8787/threads'), PROD_API);
-  assert.equal(at('http://localhost:4173/threads/?api=https://evil.example/threads'), PROD_API);
 });
 
 test('only current previews can be sent from a connected, active dashboard', () => {

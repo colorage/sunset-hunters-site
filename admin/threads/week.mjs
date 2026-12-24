@@ -1,8 +1,7 @@
 import { t } from './i18n.mjs';
 
-// Pure display rules for the /threads dashboard (tested in week.test.mjs).
+// Pure display rules for the /admin/threads dashboard (tested in week.test.mjs).
 export const LIMIT = 500;
-export const PROD_API = 'https://jmanqrkidhlrdpxyzzno.supabase.co/functions/v1/threads';
 
 export const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 export const THEMES = {
@@ -188,14 +187,6 @@ export function replyBadge(reply) {
   }
 }
 
-export function message(code, status) {
-  if (status === 401) return t('wrongKey');
+export function message(code) {
   return t(MESSAGES[code] || 'genericError');
-}
-
-// A local preview may point at a stub: /threads/?api=http://localhost:8787/threads
-export function apiFrom(location) {
-  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const override = local && new URLSearchParams(location.search).get('api');
-  return override && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(override) ? override : PROD_API;
 }

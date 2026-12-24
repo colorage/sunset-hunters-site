@@ -120,7 +120,6 @@ const copy = {
   sentStatus: ['Адпраўлена', 'Sent'],
   previewStatus: ['Чакае рашэння', 'Awaiting review'],
   sending: ['Адпраўляецца', 'Sending'],
-  wrongKey: ['Няправільны ключ доступу', 'Invalid access key'],
   genericError: ['Не ўдалося выканаць дзеянне. Паспрабуйце яшчэ раз.', 'Could not complete the action. Please try again.'],
   loading: ['Абнаўленне…', 'Updating…'],
   reloadError: ['\nНе ўдалося абнавіць даныя.', '\nCould not refresh the data.'],

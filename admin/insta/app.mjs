@@ -1,8 +1,7 @@
+import { adminFetch, SignedOut, startAdmin } from '../shell.mjs';
 import { groups, describe, postLink } from './status.mjs';
 const $ = (id) => document.getElementById(id);
-const api = 'https://jmanqrkidhlrdpxyzzno.supabase.co/functions/v1/admin-insta';
-let key = sessionStorage.getItem('insta-key'),
-  rows = [],
+let rows = [],
   removals = [],
   busy = false;
 function el(tag, text, cls) {
@@ -27,29 +26,24 @@ function post(value) {
   return postLink(value) ? link('Адкрыць у Instagram ↗', value) : el('span', 'ID допісу · ' + value);
 }
 async function request(payload) {
-  const res = await fetch(api, {
+  const res = await adminFetch('admin-insta', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-    cache: 'no-store',
-    redirect: 'error',
   });
   if (!res.ok) throw new Error(String(res.status));
   return res.json();
 }
-function logout() {
-  sessionStorage.removeItem('insta-key');
-  key = null;
+function reset() {
   rows = [];
   removals = [];
   for (const id of ['tasks', 'gallery', 'counts', 'removals']) $(id).replaceChildren();
   $('preview').removeAttribute('src');
   $('caption').textContent = '';
   $('confirm').onclick = null;
-  $('session').hidden = $('dashboard').hidden = true;
-  $('login').hidden = false;
+  $('modal').close();
+  $('dashboard').hidden = true;
   $('notice').textContent = '';
-  $('key').value = '';
 }
 async function run(action = 'list', row) {
   if (busy) return;
@@ -70,7 +64,7 @@ async function run(action = 'list', row) {
         await request({ action, day, photo_id, path, credit, handle, confirmed: publishing });
         message = publishing ? 'Апублікавана ў Instagram' : 'Змены захаваныя';
       } catch (e) {
-        if (e.message === '401') throw e;
+        if (e instanceof SignedOut) throw e;
         message =
           e.message === '409'
             ? 'Стан фота змяніўся. Праверце картку.'
@@ -82,18 +76,12 @@ async function run(action = 'list', row) {
     const data = await request({ action: 'list' });
     rows = data.rows.map((r) => describe(r));
     removals = data.removals;
-    sessionStorage.setItem('insta-key', key);
-    $('login').hidden = true;
-    $('key').value = '';
-    $('session').hidden = $('dashboard').hidden = false;
+    $('dashboard').hidden = false;
     render();
     $('notice').textContent = message;
   } catch (e) {
-    if (e.message === '401') logout();
-    $('notice').textContent =
-      e.message === '401'
-        ? 'Няправільны ключ доступу'
-        : message + ' Не ўдалося абнавіць даныя. Паспрабуйце яшчэ раз.';
+    if (!(e instanceof SignedOut))
+      $('notice').textContent = message + ' Не ўдалося абнавіць даныя. Паспрабуйце яшчэ раз.';
   } finally {
     busy = false;
     $('dashboard').inert = false;
@@ -221,13 +209,7 @@ for (const [field, options] of Object.entries(groups)) {
   for (const [k, [name]] of Object.entries(options)) select.add(new Option(name, k));
   select.onchange = filter;
 }
-$('login').onsubmit = (e) => {
-  e.preventDefault();
-  key = $('key').value.trim();
-  run();
-};
-$('logout').onclick = logout;
 $('refresh').onclick = () => run();
 $('query').oninput = filter;
 $('close').onclick = () => $('modal').close();
-if (key) run();
+startAdmin({ content: $('page'), load: () => run(), reset });
