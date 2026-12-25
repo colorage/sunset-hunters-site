@@ -155,7 +155,7 @@ function updateSun() {
   document.getElementById('countdown').textContent = [Math.floor(seconds / 3600), Math.floor(seconds % 3600 / 60), seconds % 60].map(n => String(n).padStart(2, '0')).join(':');
   document.getElementById('sunset-meta').textContent = `Sunset at ${fmt(set)} local time`;
   document.getElementById('sunrise').textContent = fmt(times.rise);
-  document.getElementById('golden').textContent = fmt(new Date(set.getTime() - 35 * 60000));
+  document.getElementById('golden').textContent = fmt(new Date(set.getTime() - 45 * 60000));
   document.getElementById('day-progress').style.width = `${Math.max(0, Math.min(100, (now - times.rise) / (times.set - times.rise) * 100))}%`;
 }
 function setLocation(data) {
