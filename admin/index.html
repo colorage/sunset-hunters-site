@@ -94,6 +94,21 @@
   .notes{color:var(--ink-2);font-size:13px;max-width:860px}
   .notes li{margin:4px 0}
   .row-actions{display:flex;gap:10px;margin:10px 0}
+  .verdicts{list-style:none;margin:8px 0;padding:0;font-size:13px;color:var(--ink-2)}
+  .verdicts li{margin:5px 0}
+  .verdicts b{color:var(--ink)}
+  .places{margin:6px 0 10px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+  .places li{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:3px 10px;font-size:13px}
+  .places small{color:var(--ink-3);margin-left:5px}
+  .panel h4{margin:12px 0 0;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+  .few{color:var(--ink-3)}
+  .legend i.dash{height:0;border-top:2px dashed #ffce8a;background:none;border-radius:0}
+  .mark-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0 12px}
+  .mark-form label{display:grid;gap:4px;font-size:12px;color:var(--ink-2)}
+  .mark-form label.wide{flex:1 1 220px}
+  .mark-form input,.mark-form select{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;color:var(--ink)}
+  td.text{white-space:normal;min-width:160px;text-align:left}
+  th.text{text-align:left}
   @media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:12px}.tile .value{font-size:22px}.seg button{padding:5px 9px}}
 </style>
 <link rel="stylesheet" href="/admin/shell.css">
@@ -128,6 +143,17 @@
     <p class="meta" id="meta" aria-live="polite"></p>
     <p class="error" id="app-error" role="alert"></p>
 
+    <p class="error" id="mk-error" role="status"></p>
+    <section data-mk>
+      <h2>Тыдзень супраць мінулага</h2>
+      <p class="notes" id="week-range"></p>
+      <div class="grid kpis" id="kpi-week"></div>
+      <div class="grid charts" style="margin-top:12px">
+        <div class="panel"><h3>Новыя краіны</h3><div class="sub">Першае фота з краіны зроблена ў гэтыя 7 дзён</div><div class="dyn" id="new-countries"></div></div>
+        <div class="panel"><h3>Новыя гарады</h3><div class="sub">Першае фота з горада зроблена ў гэтыя 7 дзён</div><div class="dyn" id="new-cities"></div></div>
+      </div>
+    </section>
+
     <section>
       <h2>Аўдыторыя</h2>
       <div class="grid kpis" id="kpi-audience"></div>
@@ -153,11 +179,33 @@
     <section>
       <h2>Утрыманне і адток</h2>
       <div class="grid kpis" id="kpi-retention"></div>
+      <div class="panel" data-mk style="margin-top:12px">
+        <h3>Ці паляпшаецца retention</h3>
+        <div class="sub">12 тыдняў да канца перыяду, незалежна ад яго даўжыні. Кагорта з'яўляецца, калі ўсе яе ўдзельнікі прайшлі поўнае акно.</div>
+        <ul class="verdicts dyn" id="retention-verdict"></ul>
+        <div class="legend" id="retention-legend"></div>
+        <div class="chart" id="chart-retention"></div>
+      </div>
       <div class="panel" style="margin-top:12px">
         <h3>Кагорты па тыдні рэгістрацыі</h3>
         <div class="sub">Доля кагорты, што была актыўнай на N-ы тыдзень пасля рэгістрацыі (дзень рэгістрацыі не лічыцца)</div>
         <div class="scroll" id="cohorts"></div>
       </div>
+    </section>
+
+    <section data-mk>
+      <h2>Варонка актывацыі</h2>
+      <div class="grid charts" style="align-items:start">
+        <div class="panel"><h3>Ад рэгістрацыі да другога фота</h3><div class="sub" id="funnel-sub"></div><div class="bars" id="funnel"></div><p class="notes dyn" id="funnel-verdict"></p></div>
+        <div class="panel"><h3>Па тыднях рэгістрацыі</h3><div class="sub">«Чакаем» — яшчэ не ва ўсіх прайшло 7 або 14 дзён</div><div class="scroll dyn" id="funnel-weeks"></div></div>
+      </div>
+    </section>
+
+    <section data-mk>
+      <h2>Запрашэнні</h2>
+      <div class="grid kpis" id="kpi-invites"></div>
+      <div class="panel" style="margin-top:12px"><h3>Прыйшлі па інвайце</h3><div class="sub">Пацверджаныя запрашэнні па тыднях, апошнія 12 тыдняў</div><div class="chart" id="chart-invites"></div></div>
+      <p class="notes" id="invites-note"></p>
     </section>
 
     <section>
@@ -168,7 +216,33 @@
     <section>
       <h2>Крыніцы прыцягнення</h2>
       <div class="grid sources" id="sources"></div>
+      <div class="panel" data-mk style="margin-top:12px">
+        <h3>Якасць крыніц</h3>
+        <div class="sub">Рэгістрацыі за выбраны перыяд. Долі лічацца сярод тых, у каго прайшло 7 поўных дзён; шэрыя — менш за 20 чалавек, высновы рана рабіць.</div>
+        <div class="scroll dyn" id="quality"></div>
+      </div>
       <p class="notes">Колькасць паказвае новых карыстальнікаў за перыяд, побач — за ўвесь час. Маркетынгавыя крыніцы ўсталёвак (пошук у краме, рэклама, спасылкі) у базе не захоўваюцца: іх глядзі ў <a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect → Analytics → Sources</a> і <a href="https://play.google.com/console" target="_blank" rel="noopener">Play Console → Statistics → Acquisition</a>.</p>
+    </section>
+
+    <section data-mk>
+      <h2>Гарады з патэнцыялам</h2>
+      <div class="panel"><h3>Дзе ўжо ёсць людзі</h3><div class="sub">15 гарадоў паводле колькасці аўтараў за ўвесь час і рост за тыдзень</div><div class="scroll dyn" id="top-cities"></div></div>
+    </section>
+
+    <section data-mk>
+      <h2>Кампаніі</h2>
+      <div class="panel">
+        <h3>Пазнакі на графіках</h3>
+        <div class="sub">Рэгістрацыі за 7 дзён да падзеі і за 7 дзён пачынаючы з яе дня. Рост побач з падзеяй — супадзенне ў часе, а не доказ, што яна яго выклікала.</div>
+        <form class="mark-form" id="mark-form">
+          <label>Дата <input type="date" name="day" required></label>
+          <label>Тып <select name="kind"></select></label>
+          <label class="wide">Назва <input name="title" maxlength="120" required placeholder="Напрыклад, рэліз 1.18"></label>
+          <button class="ghost">Дадаць</button>
+        </form>
+        <p class="error" id="mark-error" role="alert"></p>
+        <div class="scroll dyn" id="marks"></div>
+      </div>
     </section>
 
     <section>
@@ -195,6 +269,12 @@
           <li><b>Stickiness</b> — сярэдні DAU / сярэдні MAU за перыяд.</li>
           <li><b>Growth rate</b> — прырост колькасці акаўнтаў за перыяд; змены ў іншых плітках — у параўнанні з папярэднім перыядам такой жа даўжыні.</li>
           <li><b>Retention D1 / D7 / D30</b> — доля зарэгістраваных у перыядзе, хто вярнуўся на 1-ы / 7-ы / 30-ы дзень або пазней (rolling). Лічацца толькі тыя, з чыёй рэгістрацыі прайшло дастаткова дзён.</li>
+          <li><b>Тыдзень</b> у параўнанні, графіку retention, варонцы і запрашэннях — 7 поўных дзён да ўчора (або да канца перыяду, калі ён раней). Няпоўны сённяшні дзень не лічыцца.</li>
+          <li><b>Графік retention</b> лічыць, хто быў актыўны на 1–7 і на 8–28 дзень пасля рэгістрацыі. Ва ўсіх кагорт аднолькавае акно, таму іх можна параўноўваць; пліткі D1 / D7 / D30 («або пазней») для гэтага не падыходзяць. «Актыўныя мінулага тыдня» — доля актыўных у папярэднія 7 дзён, што вярнуліся ў гэтыя.</li>
+          <li><b>Выснова пра retention</b> параўноўвае апошнія 4 поўныя тыдні з 4 папярэднімі. «Можа быць выпадковасцю» — розніца меншая за звычайны роскід пры такой колькасці людзей.</li>
+          <li><b>Варонка</b>: першае апублікаванае фота за 7 дзён пасля рэгістрацыі, другое — за 14. Выдаленыя пазней фота таксама лічацца.</li>
+          <li><b>Новы горад або краіна</b> — месца, адкуль раней не было бачных фота. Вядомыя варыянты назвы (Warsaw, Warszawa, Варшава) аб'яднаныя.</li>
+          <li><b>Запрашэнне</b> — новы карыстальнік указаў, хто яго запрасіў, і сервер гэта пацвердзіў.</li>
           <li><b>Churn rate</b> — доля актыўных у папярэднім перыядзе, што не былі актыўнымі ў бягучым. <b>Вярнуліся</b> — актыўныя цяпер, але не ў папярэднім перыядзе (і зарэгістраваныя раней за яго).</li>
           <li><b>Крыніцы</b>: платформа — паводле першай сесіі (iOS / Android / вэб), спосаб рэгістрацыі — першы падлучаны правайдар, краіна — найчасцейшая краіна фотаздымкаў карыстальніка.</li>
           <li>Выдаленыя акаўнты ў статыстыку не трапляюць.</li>
@@ -208,6 +288,7 @@
 <script type="module">
   import { previewUrl } from './api.mjs';
   import { adminFetch, SignedOut, startAdmin } from './shell.mjs';
+  import { FEW, funnel, marksByStep, rates, trend } from './stats.mjs';
 
   const FIRST_DAY = '2025-10-01';
   const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -371,7 +452,7 @@
   }
   const hideTip = () => { tip.style.display = 'none'; };
 
-  function frame(el, { labels, max, integer, height = 220, right = 14 }) {
+  function frame(el, { labels, max, integer, unit = '', height = 220, right = 14 }) {
     el.replaceChildren();
     const W = Math.max(280, el.clientWidth), H = height;
     const m = { l: 40, r: right, t: 10, b: 26 };
@@ -382,7 +463,7 @@
     for (let v = 0; v <= top + 1e-9; v += step) {
       const y = m.t + ph - (v / top) * ph;
       axis.append(svgEl('line', { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: v === 0 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': 1 }));
-      const t = svgEl('text', { x: m.l - 8, y: y + 4, 'text-anchor': 'end' }); t.textContent = integer ? nf.format(v) : nf1.format(v); axis.append(t);
+      const t = svgEl('text', { x: m.l - 8, y: y + 4, 'text-anchor': 'end' }); t.textContent = (integer ? nf.format(v) : nf1.format(v)) + unit; axis.append(t);
     }
     svg.append(axis);
     return { svg, W, H, m, pw, ph, top, axis, y: v => m.t + ph - (v / top) * ph };
@@ -396,18 +477,33 @@
     });
   }
 
-  function lineChart(el, { labels, titles, series, integer = true, endLabels = false }) {
+  // Campaign marks: a dashed line with a flag; the tooltip of that step names them.
+  function drawMarks(f, marks, xAt) {
+    for (const i of marks.keys()) {
+      const x = xAt(i);
+      f.svg.append(svgEl('line', { x1: x, x2: x, y1: f.m.t, y2: f.m.t + f.ph, stroke: '#ffce8a', 'stroke-width': 1, 'stroke-dasharray': '3 4', opacity: 0.7 }),
+        svgEl('path', { d: `M${x - 5},${f.m.t - 8}h10l-5,8z`, fill: '#ffce8a' }));
+    }
+  }
+  const markRows = marks => (marks ?? []).map(m => ({ name: `${KINDS[m.kind] ?? m.kind}: ${m.title}`, color: '#ffce8a', value: '' }));
+
+  // A null value is a gap in the line.
+  function lineChart(el, { labels, titles, series, integer = true, endLabels = false, unit, marks = new Map() }) {
     if (!labels.length) { el.innerHTML = '<div class="empty">Няма даных</div>'; return; }
     const max = Math.max(0, ...series.flatMap(s => s.values));
-    const f = frame(el, { labels, max, integer, right: endLabels ? 52 : 14 });
+    const f = frame(el, { labels, max, integer, unit, right: endLabels ? 52 : 14 });
     const n = labels.length;
     const xAt = i => n === 1 ? f.m.l + f.pw / 2 : f.m.l + (i * f.pw) / (n - 1);
     xLabels(f, labels, xAt);
+    drawMarks(f, marks, xAt);
     f.svg.setAttribute('aria-label', series.map(s => s.name).join(', '));
     for (const s of series) {
-      const d = s.values.map((v, i) => `${i ? 'L' : 'M'}${xAt(i).toFixed(1)},${f.y(v).toFixed(1)}`).join('');
+      const d = s.values.map((v, i) => v == null ? '' : `${s.values[i - 1] == null ? 'M' : 'L'}${xAt(i).toFixed(1)},${f.y(v).toFixed(1)}`).join('');
       f.svg.append(svgEl('path', { d, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
-      if (n === 1) f.svg.append(svgEl('circle', { cx: xAt(0), cy: f.y(s.values[0]), r: 4, fill: s.color }));
+      s.values.forEach((v, i) => {
+        if (v != null && (s.dots || (s.values[i - 1] == null && s.values[i + 1] == null)))
+          f.svg.append(svgEl('circle', { cx: xAt(i), cy: f.y(v), r: 4, fill: s.color, stroke: 'var(--surface)', 'stroke-width': 1 }));
+      });
     }
     if (endLabels) {
       const ends = series.map(s => ({ s, y: f.y(s.values[n - 1]) })).sort((a, b) => a.y - b.y);
@@ -423,8 +519,8 @@
     const show = (i, cx, cy) => {
       idx = i; const x = xAt(i);
       cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
-      series.forEach((s, k) => { dots[k].setAttribute('cx', x); dots[k].setAttribute('cy', f.y(s.values[i])); dots[k].setAttribute('visibility', 'visible'); });
-      showTip(cx, cy, titles[i], series.map(s => ({ name: s.name, color: s.color, value: (s.format || fmt)(s.values[i]) })));
+      series.forEach((s, k) => { dots[k].setAttribute('cx', x); dots[k].setAttribute('cy', f.y(s.values[i] ?? 0)); dots[k].setAttribute('visibility', s.values[i] == null ? 'hidden' : 'visible'); });
+      showTip(cx, cy, titles[i], [...series.map(s => ({ name: s.name, color: s.color, value: (s.format || fmt)(s.values[i], i) })), ...markRows(marks.get(i))]);
     };
     const hide = () => { cross.setAttribute('visibility', 'hidden'); dots.forEach(d => d.setAttribute('visibility', 'hidden')); hideTip(); };
     const hit = svgEl('rect', { x: f.m.l - 6, y: 0, width: f.pw + 12, height: f.H, fill: 'transparent' });
@@ -439,25 +535,26 @@
     el.append(f.svg);
   }
 
-  function barChart(el, { labels, titles, name, values, color = COLORS.accent }) {
+  function barChart(el, { labels, titles, name, values, color = COLORS.accent, marks = new Map() }) {
     if (!labels.length) { el.innerHTML = '<div class="empty">Няма даных</div>'; return; }
     const f = frame(el, { labels, max: Math.max(0, ...values), integer: true });
     const n = labels.length, band = f.pw / n, bw = Math.max(1, Math.min(48, band - 2));
     const xAt = i => f.m.l + band * i + band / 2;
     xLabels(f, labels, xAt);
     f.svg.setAttribute('aria-label', name);
-    const marks = values.map((v, i) => {
+    const bars = values.map((v, i) => {
       const x = xAt(i) - bw / 2, y = f.y(v), h = f.m.t + f.ph - y;
       const r = Math.min(4, bw / 2, h);
       const d = h <= 0 ? '' : `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + bw - r}Q${x + bw},${y} ${x + bw},${y + r}V${y + h}Z`;
       const p = svgEl('path', { d, fill: color }); f.svg.append(p); return p;
     });
+    drawMarks(f, marks, xAt);
     let idx = n - 1;
     const show = (i, cx, cy) => {
-      idx = i; marks.forEach((m, k) => m.setAttribute('opacity', k === i ? 1 : 0.55));
-      showTip(cx, cy, titles[i], [{ name, color, value: fmt(values[i]) }]);
+      idx = i; bars.forEach((m, k) => m.setAttribute('opacity', k === i ? 1 : 0.55));
+      showTip(cx, cy, titles[i], [{ name, color, value: fmt(values[i]) }, ...markRows(marks.get(i))]);
     };
-    const hide = () => { marks.forEach(m => m.setAttribute('opacity', 1)); hideTip(); };
+    const hide = () => { bars.forEach(m => m.setAttribute('opacity', 1)); hideTip(); };
     values.forEach((v, i) => {
       const hit = svgEl('rect', { x: f.m.l + band * i, y: 0, width: band, height: f.H, fill: 'transparent' });
       hit.addEventListener('pointermove', e => show(i, e.clientX, e.clientY));
@@ -478,7 +575,7 @@
     });
   }
 
-  function barList(el, rows, { valueKey, totalKey, label = r => r.key }) {
+  function barList(el, rows, { valueKey, totalKey, suffix, label = r => r.key }) {
     el.replaceChildren();
     const max = Math.max(1, ...rows.map(r => r[valueKey]));
     if (!rows.length) { el.innerHTML = '<div class="empty">Няма даных</div>'; return; }
@@ -492,6 +589,7 @@
       const num = document.createElement('span'); num.className = 'num';
       const b = document.createElement('b'); b.textContent = fmt(r[valueKey]); num.append(b);
       if (totalKey) num.append(document.createTextNode(` · ${fmt(r[totalKey])} усяго`));
+      if (suffix) num.append(suffix(r));
       row.append(name, track, num); el.append(row);
     }
   }
@@ -507,10 +605,148 @@
     try { return regionNames?.of(key) || key; } catch { return key; }
   };
 
+  const KINDS = { release: 'Рэліз', threads: 'Threads', instagram: 'Instagram', collab: 'Калабарацыя', other: 'Іншае' };
+  const share = (part, size) => size > 0 ? `${fmt(part)} з ${fmt(size)} · ${fmtPct(pct(part, size))}` : '—';
+  function legend(el, series, marks) {
+    el.replaceChildren(...series.map(s => {
+      const sp = document.createElement('span'), i = document.createElement('i');
+      i.style.background = s.color; sp.append(i, s.name); return sp;
+    }));
+    if (marks?.size) { const sp = document.createElement('span'), i = document.createElement('i'); i.className = 'dash'; sp.append(i, 'Кампанія'); el.append(sp); }
+  }
+  // Cells are strings, or { text, className, node }.
+  function table(el, heads, rows, empty) {
+    el.replaceChildren();
+    if (!rows.length) { const d = document.createElement('div'); d.className = 'empty'; d.textContent = empty; el.append(d); return; }
+    const fill = (tag, cells) => {
+      const tr = document.createElement('tr');
+      for (const c of cells) {
+        const cell = document.createElement(tag);
+        cell.className = c.className ?? '';
+        cell.append(c.node ?? c.text ?? c); tr.append(cell);
+      }
+      return tr;
+    };
+    const t = document.createElement('table'), head = document.createElement('thead'), body = document.createElement('tbody');
+    head.append(fill('th', heads)); body.append(...rows.map(r => fill('td', r)));
+    t.append(head, body); el.append(t);
+  }
+
+  function renderMarketing(mk) {
+    for (const el of document.querySelectorAll('[data-mk]')) el.hidden = !mk;
+    $('mk-error').textContent = mk ? '' : 'Параўнанне тыдняў, графік retention, варонка, запрашэнні, гарады і кампаніі зараз недаступныя. Астатняя статыстыка працуе.';
+    $('mk-error').hidden = !!mk;
+    if (!mk) return;
+    const { weeks } = mk, now = weeks.at(-1), prev = weeks.at(-2);
+    const span = w => `${dayLabel(w.from)} – ${dayLabel(w.to)}`;
+    $('week-range').textContent = `${span(now)} супраць ${span(prev)}. Поўныя дні, незалежна ад даўжыні фільтра.`;
+
+    const w = $('kpi-week'); w.replaceChildren();
+    for (const [key, label] of [['new_users', 'Новыя карыстальнікі'], ['active', 'Актыўныя'], ['photos', 'Апублікаваныя фота'], ['rays', 'Прамяні'], ['invited', 'Прыйшлі па інвайце']])
+      tile(w, { label, value: fmt(now[key]), delta: change(now[key], prev[key]), deltaText: { suffix: `· было ${fmt(prev[key])}` }, note: `Тыднем раней — ${fmt(prev[key])}` });
+
+    const cityName = c => c.country === 'Unknown' ? c.city : `${c.city}, ${countryName(c.country)}`;
+    for (const [id, data, name] of [['new-countries', mk.new_countries, c => countryName(c.key)], ['new-cities', mk.new_cities, cityName]]) {
+      const el = $(id); el.replaceChildren();
+      for (const [title, rows] of [['Гэты тыдзень', data.week], ['Мінулы тыдзень', data.prev]]) {
+        const h = document.createElement('h4'); h.textContent = `${title}: ${fmt(rows.length)}`; el.append(h);
+        const ul = document.createElement('ul'); ul.className = 'places';
+        for (const row of rows) {
+          const li = document.createElement('li'), n = document.createElement('small');
+          n.textContent = `${fmt(row.photos)} фота`; li.append(name(row), n); ul.append(li);
+        }
+        if (rows.length) el.append(ul);
+      }
+      const total = document.createElement('p'); total.className = 'sub'; total.textContent = `Усяго за ўвесь час: ${fmt(data.total)}`; el.append(total);
+    }
+
+    // Retention trend
+    const lines = [
+      { name: 'Вярнуліся на 1–7 дзень', part: 'back_1_7', size: 'new_users', color: COLORS.dau },
+      { name: 'Вярнуліся на 8–28 дзень', part: 'back_8_28', size: 'new_users', color: COLORS.wau },
+      { name: 'Актыўныя мінулага тыдня', part: 'kept', size: 'prev_active', color: COLORS.mau },
+    ].map(l => ({ ...l, dots: true, values: rates(weeks, l.part, l.size),
+      format: (v, i) => weeks[i][l.part] == null ? 'чакаем' : share(weeks[i][l.part], weeks[i][l.size]) }));
+    $('retention-verdict').replaceChildren(...lines.map(l => {
+      const t = trend(weeks, l.part, l.size), li = document.createElement('li'), b = document.createElement('b');
+      const numbers = `${share(t.cur.part, t.cur.size)} за апошнія 4 поўныя тыдні, раней ${share(t.prev.part, t.prev.size)}`;
+      b.textContent = { few: 'замала даных для высновы', flat: '→ без змен', up: `▲ палепшылася на ${fmt1(Math.abs(t.diff))} п.п.`, down: `▼ пагоршылася на ${fmt1(Math.abs(t.diff))} п.п.` }[t.state];
+      li.append(`${l.name}: `, b, ` (${numbers})${t.state !== 'few' && t.state !== 'flat' && !t.sure ? '. Можа быць выпадковасцю' : ''}`);
+      return li;
+    }));
+    const marks = marksByStep(mk.marks, weeks.map(x => x.from), now.to);
+    const labels = weeks.map(x => dayLabel(x.from)), titles = weeks.map(span);
+    legend($('retention-legend'), lines, marks);
+    lineChart($('chart-retention'), { labels, titles, series: lines, unit: '%', marks });
+
+    // Activation
+    const f = funnel(weeks);
+    $('funnel-sub').textContent = `Рэгістрацыі за ${fmt(f.weeks)} тыдз., пасля якіх прайшло не менш за 14 дзён. Першае фота — за 7 дзён, другое — за 14`;
+    const steps = [['Рэгістрацыя', f.signups], ['Першае фота', f.first], ['Другое фота', f.second]];
+    barList($('funnel'), f.signups ? steps.map(([key, n]) => ({ key, n })) : [], { valueKey: 'n', suffix: r => ` · ${fmtPct(pct(r.n, f.signups))}` });
+    const lostFirst = f.signups - f.first, lostSecond = f.first - f.second;
+    $('funnel-verdict').textContent = !f.signups ? '' : f.signups < FEW ? 'Замала рэгістрацый для высновы.'
+      : lostFirst >= lostSecond ? `Найбольшая страта — да першага фота: ${share(lostFirst, f.signups)} не апублікавалі нічога за 7 дзён.`
+      : `Найбольшая страта — пасля першага фота: ${share(lostSecond, f.first)} не зрабілі другога.`;
+    const step = (n, size) => n == null ? { text: 'чакаем', className: 'few' } : share(n, size);
+    table($('funnel-weeks'), ['Тыдзень', 'Рэгістрацыі', 'Першае фота', 'Другое фота'],
+      weeks.map(x => [span(x), fmt(x.new_users), step(x.first_photo, x.new_users), step(x.second_photo, x.new_users)]).reverse(), '');
+
+    // Invitations
+    const inv = $('kpi-invites'); inv.replaceChildren();
+    tile(inv, { label: 'За апошнія 7 дзён', value: fmt(now.invited), note: `Тыднем раней — ${fmt(prev.invited)}` });
+    tile(inv, { label: 'Усяго запрошана', value: fmt(mk.invites.total), note: 'За ўвесь час' });
+    tile(inv, { label: 'Хто запрашаў', value: fmt(mk.invites.inviters), note: mk.invites.inviters ? `${fmt1(mk.invites.total / mk.invites.inviters)} запрошаных на аднаго` : 'Пакуль ніхто' });
+    tile(inv, { label: 'Доля сярод новых', value: fmtPct(pct(now.new_invited, now.new_users)), note: `${fmt(now.new_invited)} з ${fmt(now.new_users)} за 7 дзён` });
+    barChart($('chart-invites'), { labels, titles, name: 'Прыйшлі па інвайце', values: weeks.map(x => x.invited), marks });
+    $('invites-note').textContent = (mk.invites.unverified ? `Яшчэ ${fmt(mk.invites.unverified)} — старыя непацверджаныя запрашэнні, у лічбы вышэй яны не ўваходзяць. ` : '')
+      + 'Колькі разоў запрашэннем падзяліліся або адкрылі яго старонку, база не захоўвае.';
+
+    // Source quality
+    const groups = { platform: x => PLATFORMS[x] || x, provider: x => PROVIDERS[x] || x, invite: x => x === 'invited' ? 'Па інвайце' : 'Без інвайта' };
+    const cell = (n, size) => ({ text: share(n, size), className: size < FEW ? 'few' : '' });
+    table($('quality'), ['Крыніца', 'Прыйшло', 'Фота за 7 дзён', 'Вярнуліся на 1–7 дзень'],
+      Object.entries(groups).flatMap(([kind, label]) => mk.quality.filter(q => q.kind === kind)
+        .map(q => [label(q.key), fmt(q.new), cell(q.posted, q.ready), cell(q.returned, q.ready)])), 'У гэтым перыядзе не было рэгістрацый');
+
+    table($('top-cities'), ['Горад', 'Аўтары', 'Фота', 'За 7 дзён', 'Тыднем раней'],
+      mk.top_cities.map(c => [cityName(c), fmt(c.authors), fmt(c.photos), fmt(c.photos_week), fmt(c.photos_prev)]), 'Яшчэ няма фота з горадам');
+
+    table($('marks'), ['Дата', { text: 'Падзея', className: 'text' }, 'Рэгістрацыі да', 'Пасля', ''], mk.marks.map(m => {
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'ghost'; del.textContent = 'Выдаліць';
+      del.setAttribute('aria-label', `Выдаліць пазнаку «${m.title}»`);
+      del.onclick = () => { if (confirm(`Выдаліць пазнаку «${m.title}»?`)) saveMark(del, { action: 'delete', id: m.id }); };
+      return [`${dayLabel(m.day)} ${m.day.slice(0, 4)}`, { text: `${KINDS[m.kind] ?? m.kind}: ${m.title}`, className: 'text' }, fmt(m.before),
+        m.after == null ? { text: 'чакаем', className: 'few' } : fmt(m.after), { node: del }];
+    }), 'Пазнак пакуль няма. Дадай рэліз, пост або калабарацыю, каб бачыць іх на графіках.');
+  }
+
+  async function saveMark(button, body) {
+    button.disabled = true; $('mark-error').textContent = '';
+    try {
+      const res = await adminFetch('admin-marks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (body.action === 'add') $('mark-form').elements.title.value = '';
+      await load();
+    } catch (err) {
+      if (!(err instanceof SignedOut)) $('mark-error').textContent = `Не атрымалася захаваць змену: ${err.message}`;
+    } finally { button.disabled = false; }
+  }
+  $('mark-form').elements.kind.append(...Object.entries(KINDS).map(([value, name]) => new Option(name, value)));
+  $('mark-form').elements.day.value = todayIn(TZ);
+  $('mark-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const { day, kind, title } = e.target.elements;
+    if (!title.value.trim()) { title.value = ''; title.reportValidity(); return; }
+    saveMark(e.submitter, { action: 'add', row: { day: day.value, kind: kind.value, title: title.value.trim() } });
+  });
+
   function render() {
     const d = state.data, s = d.summary, days = d.range.days;
     const prevNote = `${dayLabel(d.range.prev_from)} – ${dayLabel(d.range.prev_to)}`;
     $('meta').textContent = `${dayLong.format(toDate(d.range.from))} – ${dayLong.format(toDate(d.range.to))} · ${fmt(days)} дз. · параўнанне з ${prevNote} · пояс ${d.range.tz} · абноўлена ${new Date(d.range.generated_at).toLocaleTimeString(['be', 'ru'], { hour: '2-digit', minute: '2-digit' })}`;
+
+    renderMarketing(d.marketing);
 
     // Audience
     const a = $('kpi-audience'); a.replaceChildren();
@@ -561,6 +797,7 @@
     const bs = buckets(d.daily, state.grain);
     const labels = bs.map(b => state.grain === 'day' ? dayLabel(b.key) : state.grain === 'week' ? dayLabel(b.key) : monthYear.format(toDate(b.key)));
     const titles = bs.map(b => bucketLabel(b.key, state.grain));
+    const marks = marksByStep(d.marketing?.marks ?? [], bs.map(b => b.key), d.range.to);
     const dauName = state.grain === 'day' ? 'DAU' : 'DAU (сяр.)';
     $('active-sub').textContent = state.grain === 'day' ? 'DAU, WAU і MAU на канец кожнага дня' : 'Сярэдні DAU за крок; WAU і MAU на канец кроку';
     const activeSeries = [
@@ -568,10 +805,9 @@
       { name: 'WAU', color: COLORS.wau, values: bs.map(b => b.wau) },
       { name: dauName, color: COLORS.dau, values: bs.map(b => b.dau), format: fmt1 },
     ];
-    const lg = $('active-legend'); lg.replaceChildren();
-    for (const sr of activeSeries) { const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = sr.color; sp.append(i, document.createTextNode(sr.name)); lg.append(sp); }
-    lineChart($('chart-active'), { labels, titles, series: activeSeries, endLabels: true, integer: state.grain === 'day' });
-    barChart($('chart-new'), { labels, titles, name: 'Новыя карыстальнікі', values: bs.map(b => b.new_users) });
+    legend($('active-legend'), activeSeries, marks);
+    lineChart($('chart-active'), { labels, titles, series: activeSeries, endLabels: true, integer: state.grain === 'day', marks });
+    barChart($('chart-new'), { labels, titles, name: 'Новыя карыстальнікі', values: bs.map(b => b.new_users), marks });
     lineChart($('chart-total'), { labels, titles, series: [{ name: 'Усяго', color: COLORS.accent, values: bs.map(b => b.total_users) }] });
     barChart($('chart-published'), { labels, titles, name: 'Апублікавана', values: bs.map(b => b.published) });
     barChart($('chart-rays'), { labels, titles, name: 'Прамяні', values: bs.map(b => b.rays) });
@@ -684,8 +920,8 @@
     reset() {
       state.data = null; state.seq++;
       document.body.classList.remove('loading');
-      for (const el of document.querySelectorAll('.kpis,.chart,.bars,#sources,#cohorts,#table')) el.replaceChildren();
-      $('meta').textContent = $('app-error').textContent = '';
+      for (const el of document.querySelectorAll('.kpis,.chart,.bars,.dyn,.legend,#sources,#cohorts,#table')) el.replaceChildren();
+      for (const id of ['meta', 'app-error', 'mk-error', 'mark-error', 'week-range', 'funnel-sub', 'invites-note']) $(id).textContent = '';
       hideTip();
     },
   });

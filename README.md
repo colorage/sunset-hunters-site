@@ -51,8 +51,12 @@ Run `node --test admin/*.test.mjs admin/*/*.test.mjs` for the address and displa
 ### Statistics
 
 `admin/index.html` is a dashboard with DAU/WAU/MAU, growth, retention,
-churn, engagement, acquisition sources and photo counts. It holds no data itself: it asks the
-`admin-stats` Supabase Edge Function (app repository, `supabase/functions/admin-stats`).
+churn, engagement, acquisition sources and photo counts. The marketing part compares the last seven
+complete days with the seven before them (with new countries and cities) and shows a 12-week retention
+trend, the activation funnel, invitations, source quality, top cities and campaign marks.
+It holds no data itself: it asks the `admin-stats` Supabase Edge Function (app repository,
+`supabase/functions/admin-stats`) and saves campaign marks through `admin-marks`. When the marketing part
+fails, `marketing` is `null` and the rest of the page still works. `admin/stats.mjs` holds the rules for conclusions.
 Metric definitions are on the page under "Як лічацца метрыкі".
 
 ### Instagram moderation
