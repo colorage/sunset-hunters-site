@@ -71,6 +71,22 @@
         }
       });
     };
+    // Adds one to an anonymous total: no nickname, code or identifier is sent. Reloads do not count.
+    const countOpen = () => {
+      if (!/^(www\.)?sunsethunters\.club$/.test(location.hostname) || navigator.webdriver) return;
+      if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return;
+      fetch('https://jmanqrkidhlrdpxyzzno.supabase.co/rest/v1/rpc/record_invite_open', {
+        method: 'POST',
+        keepalive: true,
+        credentials: 'omit',
+        headers: {
+          'Content-Type': 'application/json',
+          // The publishable key from the web app. It gives no access by itself.
+          apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImptYW5xcmtpZGhscmRweHl6em5vIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE3NTk0OTEsImV4cCI6MjA3NzMzNTQ5MX0.sLhqfc3i2NEon_4ulCVx9Vro_Y8HmDFEJVvwutJbvqI',
+        },
+        body: '{}',
+      }).catch(() => {});
+    };
     // Same rule as the app's validateNickname: 2–30 letters, numbers, spaces, underscores or hyphens.
     const name = (params.get('from') ?? '').trim();
     // One-time codes shared by app versions up to 1.17.1, which still ask for a pasted code.
@@ -83,12 +99,14 @@
       document.querySelectorAll('.name').forEach(node => { node.textContent = name; });
       document.getElementById('open-app').href = `sunsethunters://invite?from=${encodeURIComponent(name)}`;
       copyOnClick('copy', 'feedback', name, 'Select the name above to copy it.');
+      countOpen();
     } else if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)) {
       document.getElementById('missing').hidden = true;
       document.getElementById('legacy').hidden = false;
       document.getElementById('legacy-code').textContent = code;
       document.getElementById('open-app-legacy').href = `sunsethunters://invite?invite=${encodeURIComponent(code)}`;
       copyOnClick('copy-legacy', 'feedback-legacy', code, 'Select the code above to copy it.');
+      countOpen();
     }
   </script>
 </body>

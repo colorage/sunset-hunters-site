@@ -204,7 +204,7 @@
     <section data-mk>
       <h2>Запрашэнні</h2>
       <div class="grid kpis" id="kpi-invites"></div>
-      <div class="panel" style="margin-top:12px"><h3>Прыйшлі па інвайце</h3><div class="sub">Пацверджаныя запрашэнні па тыднях, апошнія 12 тыдняў</div><div class="chart" id="chart-invites"></div></div>
+      <div class="panel" style="margin-top:12px"><h3>Шлях запрашэння</h3><div class="sub">Колькі разоў падзяліліся і адкрылі старонку, колькі людзей прыйшло. Па тыднях, апошнія 12 тыдняў</div><div class="legend" id="invites-legend"></div><div class="chart" id="chart-invites"></div></div>
       <p class="notes" id="invites-note"></p>
     </section>
 
@@ -274,7 +274,7 @@
           <li><b>Выснова пра retention</b> параўноўвае апошнія 4 поўныя тыдні з 4 папярэднімі. «Можа быць выпадковасцю» — розніца меншая за звычайны роскід пры такой колькасці людзей.</li>
           <li><b>Варонка</b>: першае апублікаванае фота за 7 дзён пасля рэгістрацыі, другое — за 14. Выдаленыя пазней фота таксама лічацца.</li>
           <li><b>Новы горад або краіна</b> — месца, адкуль раней не было бачных фота. Вядомыя варыянты назвы (Warsaw, Warszawa, Варшава) аб'яднаныя.</li>
-          <li><b>Запрашэнне</b> — новы карыстальнік указаў, хто яго запрасіў, і сервер гэта пацвердзіў.</li>
+          <li><b>Запрашэнне</b> — новы карыстальнік указаў, хто яго запрасіў, і сервер гэта пацвердзіў. «Падзяліліся» і «адкрылі старонку» — ананімныя лічыльнікі без звесткі, хто гэта зрабіў. Android лічыць і тыя выпадкі, калі меню «Падзяліцца» адкрылі і закрылі.</li>
           <li><b>Churn rate</b> — доля актыўных у папярэднім перыядзе, што не былі актыўнымі ў бягучым. <b>Вярнуліся</b> — актыўныя цяпер, але не ў папярэднім перыядзе (і зарэгістраваныя раней за яго).</li>
           <li><b>Крыніцы</b>: платформа — паводле першай сесіі (iOS / Android / вэб), спосаб рэгістрацыі — першы падлучаны правайдар, краіна — найчасцейшая краіна фотаздымкаў карыстальніка.</li>
           <li>Выдаленыя акаўнты ў статыстыку не трапляюць.</li>
@@ -694,13 +694,25 @@
 
     // Invitations
     const inv = $('kpi-invites'); inv.replaceChildren();
-    tile(inv, { label: 'За апошнія 7 дзён', value: fmt(now.invited), note: `Тыднем раней — ${fmt(prev.invited)}` });
+    // Counting started later than the club, so earlier weeks are unknown rather than zero.
+    const counted = (key, since) => weeks.map(x => since && x.to >= since ? x[key] : null);
+    const shares = counted('shares', mk.invites.shares_since), opens = counted('opens', mk.invites.opens_since);
+    for (const [label, values, since] of [['Падзяліліся за 7 дзён', shares, mk.invites.shares_since], ['Адкрылі старонку за 7 дзён', opens, mk.invites.opens_since]])
+      tile(inv, { label, value: fmt(values.at(-1)), unit: values.at(-1) == null ? '' : 'раз', note: !since ? 'Яшчэ няма даных' : since > now.from ? `Лічым з ${dayLabel(since)}`
+        : `Тыднем раней — ${fmt(values.at(-2))}${since > prev.from ? ` (лічым з ${dayLabel(since)})` : ''}` });
+    tile(inv, { label: 'Прыйшлі за 7 дзён', value: fmt(now.invited), note: `Тыднем раней — ${fmt(prev.invited)}` });
     tile(inv, { label: 'Усяго запрошана', value: fmt(mk.invites.total), note: 'За ўвесь час' });
     tile(inv, { label: 'Хто запрашаў', value: fmt(mk.invites.inviters), note: mk.invites.inviters ? `${fmt1(mk.invites.total / mk.invites.inviters)} запрошаных на аднаго` : 'Пакуль ніхто' });
     tile(inv, { label: 'Доля сярод новых', value: fmtPct(pct(now.new_invited, now.new_users)), note: `${fmt(now.new_invited)} з ${fmt(now.new_users)} за 7 дзён` });
-    barChart($('chart-invites'), { labels, titles, name: 'Прыйшлі па інвайце', values: weeks.map(x => x.invited), marks });
+    const path = [
+      { name: 'Падзяліліся', color: COLORS.dau, values: shares, dots: true },
+      { name: 'Адкрылі старонку', color: COLORS.wau, values: opens, dots: true },
+      { name: 'Прыйшлі', color: COLORS.mau, values: weeks.map(x => x.invited), dots: true },
+    ];
+    legend($('invites-legend'), path, marks);
+    lineChart($('chart-invites'), { labels, titles, series: path, marks });
     $('invites-note').textContent = (mk.invites.unverified ? `Яшчэ ${fmt(mk.invites.unverified)} — старыя непацверджаныя запрашэнні, у лічбы вышэй яны не ўваходзяць. ` : '')
-      + 'Колькі разоў запрашэннем падзяліліся або адкрылі яго старонку, база не захоўвае.';
+      + '«Падзяліліся» лічыцца толькі ў новых версіях аплікацыі, «адкрылі» — без паўторнай загрузкі старонкі. Гэта колькасць разоў, а не людзей; частка запрошаных уводзіць нікнэйм, не адкрываючы старонку.';
 
     // Source quality
     const groups = { platform: x => PLATFORMS[x] || x, provider: x => PROVIDERS[x] || x, invite: x => x === 'invited' ? 'Па інвайце' : 'Без інвайта' };
