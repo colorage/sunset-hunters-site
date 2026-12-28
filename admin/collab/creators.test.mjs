@@ -12,8 +12,8 @@ import {
 } from './creators.mjs';
 
 const rows = [
-  { list: 'sunset', platform: 'threads', handle: 'sky', status: 'new', language: 'en', sunset_posts: 5 },
-  { list: 'sunset', platform: 'instagram', handle: 'sea', name: 'Мора', status: 'sent', sunset_posts: 4 },
+  { list: 'sunset', platform: 'threads', handle: 'sky', status: 'new', language: 'en', sunset_posts: 3 },
+  { list: 'sunset', platform: 'instagram', handle: 'sea', name: 'Мора', status: 'sent', sunset_posts: 2 },
   { list: 'design', platform: 'dribbble', handle: 'sky', status: 'new' },
 ];
 test('filters stay inside the open list', () => {

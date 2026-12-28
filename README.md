@@ -83,7 +83,7 @@ the `threads` Edge Function (app repository, `supabase/functions/threads`, see
 ### Collaborations
 
 `admin/collab/index.html` is an outreach list with three tables: #sunset authors (at least
-5 of their own #sunset photos in 30 days), app reviewers and design bloggers, each with a status.
+3 of their own #sunset photos in 30 days), app reviewers and design bloggers, each with a status.
 It calls the `admin-collab` Edge Function (app repository). Never commit the list of people to this public site.
 
 ### Reports

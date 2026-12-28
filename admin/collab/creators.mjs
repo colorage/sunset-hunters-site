@@ -1,4 +1,4 @@
-export const MIN_SUNSET_POSTS = 5;
+export const MIN_SUNSET_POSTS = 3;
 export const lists = {
   sunset: { label: '#sunset', platforms: ['instagram', 'threads'] },
   reviews: { label: 'Агляды аплікацый', platforms: ['youtube', 'instagram'] },
