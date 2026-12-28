@@ -160,7 +160,8 @@
   cursor: help;
 }
 
-[data-shc-hidden='true'] {
+html:not([data-shc-collecting]) [data-shc-hidden='true'],
+[data-shc-collect='hide'] {
   display: none !important;
 }
 
@@ -191,4 +192,66 @@
   background: #402624;
   color: #ffd2cb;
   border: 1px solid #7d413b;
+}
+
+/* Author collector: its own strip replaces the compliment chips on #sunset searches. */
+html[data-shc-collecting] [data-shc-strip] {
+  display: none;
+}
+
+[data-shc-collect='hold'] {
+  opacity: 0.3;
+}
+
+.shc-collect-strip {
+  padding: 0 24px 12px 72px;
+}
+
+.shc-pill-ready {
+  background: #163930;
+  color: #80ebbc;
+  border: 1px solid #2f6b47;
+}
+
+.shc-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2147483000;
+  width: 290px;
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  color: #f3efe9;
+  background: #101828;
+  border: 1px solid #26334a;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+}
+
+.shc-auto {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  color: #a9b5ca;
+  font-size: 11px;
+}
+
+.shc-auto[hidden],
+.shc-panel > :empty {
+  display: none;
+}
+
+.shc-auto input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 3px;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 13px;
+  color: #f3efe9;
+  background: #172339;
+  border: 1px solid #344562;
+  border-radius: 9px;
 }

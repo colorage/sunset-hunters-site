@@ -236,3 +236,40 @@ button.small {
 .toggle-gap {
   margin-top: 12px;
 }
+
+a {
+  color: #ffab76;
+}
+
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 0;
+}
+
+.collect-ready {
+  flex-wrap: wrap;
+}
+
+.collect-ready .row-main {
+  flex: 1 0 100%;
+}
+
+.collect-photos,
+.collect-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.collect-photos img {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+#collect-stats {
+  white-space: normal;
+}

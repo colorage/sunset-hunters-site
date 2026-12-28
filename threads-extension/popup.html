@@ -39,6 +39,26 @@
     </section>
 
     <section class="card">
+      <h2>Збор аўтараў для калабарацый</h2>
+      <label class="toggle-row toggle-gap">
+        <input id="collect-on" type="checkbox" />
+        <span>Лічыць здымкі з захадам або #sunset і пазначаць прагледжаных аўтараў</span>
+      </label>
+      <label class="toggle-row toggle-gap">
+        <input id="collect-auto" type="checkbox" />
+        <span>Правяраць у асобнай укладцы тых, каго я лайкаю або каментую</span>
+      </label>
+      <div id="collect-paused" class="error" hidden></div>
+      <button id="collect-resume" type="button" class="secondary small" hidden>Аднавіць праверку</button>
+      <div id="collect-stats" class="row-sub toggle-gap"></div>
+      <div class="link-row">
+        <a href="https://www.threads.com/search?q=%23sunset&filter=recent" target="_blank">Пошук #sunset ↗</a>
+        <a href="https://sunsethunters.club/admin/collab/" target="_blank">Адправіць чаргу ў табліцу ↗</a>
+      </div>
+      <div id="collect-list" class="scroll-list"></div>
+    </section>
+
+    <section class="card">
       <div class="section-head">
         <h2 id="authors-title">Апошнія аўтары (30 дзён)</h2>
       </div>
@@ -66,5 +86,7 @@
     <script src="phrases.js"></script>
     <script src="logic.js"></script>
     <script src="popup.js"></script>
+    <script src="collect-logic.js"></script>
+    <script src="collect-popup.js"></script>
   </body>
 </html>

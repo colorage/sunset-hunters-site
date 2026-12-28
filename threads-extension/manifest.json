@@ -1,9 +1,23 @@
 {
   "manifest_version": 3,
   "name": "Sunset Hunters · Threads Compliments",
-  "version": "1.4.0",
-  "description": "One-click compliment replies for @sunsethunters.club on Threads.",
-  "permissions": ["storage"],
+  "version": "1.7.0",
+  "description": "One-click compliment replies and a #sunset author collector for @sunsethunters.club on Threads.",
+  "permissions": [
+    "storage",
+    "alarms",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://*.cdninstagram.com/*",
+    "https://*.fbcdn.net/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
   "action": {
     "default_popup": "popup.html",
     "default_title": "Sunset Hunters · Threads Compliments"
@@ -16,8 +30,29 @@
         "https://threads.net/*",
         "https://www.threads.net/*"
       ],
-      "js": ["phrases.js", "logic.js", "content.js"],
-      "css": ["styles.css"],
+      "js": [
+        "phrases.js",
+        "logic.js",
+        "content.js",
+        "collect-logic.js",
+        "collect.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://sunsethunters.club/admin/collab/*"
+      ],
+      "js": [
+        "collect-logic.js",
+        "collect-sync.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
       "run_at": "document_idle"
     }
   ]
