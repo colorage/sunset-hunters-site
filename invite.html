@@ -3,72 +3,421 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="apple-itunes-app" content="app-id=6755496827">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
-  <title>Join Sunset Hunters Club</title>
+  <title>You’re invited to Sunset Hunters Club</title>
+  <meta name="description" content="One daily golden-hour window. Live sunsets from around the world — join and you both get +1 Streak Shield.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sunset Hunters Club">
+  <meta property="og:title" content="You’re invited to Sunset Hunters Club">
+  <meta property="og:description" content="Catch today’s golden hour together. Daily sunset window, global map, and +1 Streak Shield for both of you.">
+  <meta property="og:image" content="https://sunsethunters.club/assets/og-invite.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sunset Hunters Club invitation card — chase the next sunset together">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="You’re invited to Sunset Hunters Club">
+  <meta name="twitter:description" content="Catch today’s golden hour together. Daily sunset window, global map, and +1 Streak Shield for both of you.">
+  <meta name="twitter:image" content="https://sunsethunters.club/assets/og-invite.jpg">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px;
-      background: radial-gradient(ellipse at top, #3a245a, #151023 72%); color: #fff6ec;
-      font: 16px/1.5 system-ui, sans-serif; }
-    main { width: min(100%, 440px); background: #261b3b; padding: 30px; border-radius: 26px; }
-    h1 { margin: 0 0 10px; font-size: clamp(26px, 7vw, 37px); line-height: 1.15; overflow-wrap: anywhere; }
-    p { margin: 12px 0 18px; color: #ead9f2; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse at 75% 0%, rgba(255, 122, 47, 0.28), transparent 55%),
+        radial-gradient(ellipse at 20% 100%, rgba(255, 197, 61, 0.14), transparent 52%),
+        linear-gradient(180deg, #24183d 0%, #140e24 100%);
+      color: #fff6ec;
+      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    main {
+      width: min(100%, 460px);
+      background: rgba(38, 27, 59, 0.92);
+      border: 1px solid rgba(255, 197, 61, 0.16);
+      padding: 28px;
+      border-radius: 28px;
+      box-shadow: 0 24px 64px rgba(8, 5, 18, 0.52);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 12px;
+      color: #ffc53d;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+    .brand svg { width: 28px; height: 15px; flex: none; }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 7vw, 34px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+    }
+    .pitch {
+      margin: 0 0 16px;
+      color: #dcd1ef;
+      font-size: 15px;
+    }
+    .perk {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      margin: 0 0 18px;
+      border-radius: 999px;
+      background: rgba(255, 122, 47, 0.18);
+      border: 1px solid rgba(255, 173, 104, 0.35);
+      color: #ffc53d;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .perk svg { width: 16px; height: 16px; flex: none; }
+    .previews {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 0 0 18px;
+    }
+    .preview {
+      border-radius: 16px;
+      overflow: hidden;
+      background: #1c142e;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      aspect-ratio: 9 / 13;
+    }
+    .preview img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+    p { margin: 10px 0 14px; color: #e2d6f4; font-size: 15px; }
     a, button { font: inherit; border: 0; cursor: pointer; }
-    .primary, .store { display: block; padding: 12px 15px; border-radius: 18px; text-align: center; font-weight: 650; }
-    .primary { color: #26142a; background: #ffad68; text-decoration: none; }
-    .stores { display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); margin: 14px 0; }
-    .store, button { color: #fff6ec; background: #49365e; }
-    button { padding: 10px; border-radius: 12px; }
-    .name { color: #ffad68; font-weight: 650; overflow-wrap: anywhere; }
-    .copy { display: flex; align-items: center; gap: 10px; margin: 9px 0; }
-    .copy code { flex: 1; font: 650 18px/1.3 system-ui, sans-serif; user-select: all; overflow-wrap: anywhere; }
+    .primary, .store {
+      display: block;
+      padding: 13px 16px;
+      border-radius: 999px;
+      text-align: center;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .primary {
+      color: #fff;
+      background: linear-gradient(135deg, #ff7a2f 0%, #f0541e 100%);
+    }
+    .stores {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(2, 1fr);
+      margin: 14px 0 4px;
+    }
+    .store, button { color: #fff6ec; background: #3b2b58; }
+    .store { border: 1px solid rgba(255, 255, 255, 0.12); }
+    button { padding: 9px 14px; border-radius: 12px; font-weight: 600; font-size: 14px; }
+    .name { color: #ffc53d; font-weight: 700; overflow-wrap: anywhere; }
+    .copy {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 6px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: #1c142e;
+      border: 1px solid #3d3160;
+    }
+    .copy code {
+      flex: 1;
+      font: 700 17px/1.3 system-ui, sans-serif;
+      user-select: all;
+      overflow-wrap: anywhere;
+    }
+    .feedback {
+      display: block;
+      min-height: 20px;
+      font-size: 13px;
+      color: #7ee3a9;
+      margin-bottom: 6px;
+    }
+    .hint {
+      font-size: 13px;
+      color: #b9afd1;
+      margin: 12px 0 10px;
+    }
     [hidden] { display: none; }
-    .heading { color: #ffad68; font-weight: 650; margin: 0 0 10px; }
   </style>
 </head>
 <body>
   <main>
-    <p class="heading">Sunset Hunters Club</p>
+    <p class="brand">
+      <svg viewBox="0 0 100 54" fill="none" aria-hidden="true">
+        <path d="M50 18a32 32 0 0 0-32 32h14a18 18 0 0 1 36 0h14a32 32 0 0 0-32-32Z" fill="#FF7A2F"/>
+        <rect x="46" y="0" width="8" height="12" rx="4" fill="#FFC53D"/>
+        <rect x="20" y="7" width="8" height="12" rx="4" transform="rotate(-35 20 7)" fill="#FFC53D"/>
+        <rect x="72" y="11" width="8" height="12" rx="4" transform="rotate(35 72 11)" fill="#FFC53D"/>
+        <rect x="4" y="29" width="8" height="12" rx="4" transform="rotate(-70 4 29)" fill="#FF7A2F"/>
+        <rect x="88" y="37" width="8" height="12" rx="4" transform="rotate(70 88 37)" fill="#FF7A2F"/>
+      </svg>
+      <span>Sunset Hunters Club</span>
+    </p>
     <h1 id="title">Chase the next sunset together</h1>
+    <p class="pitch" id="pitch">One daily golden-hour window. Live sunsets from hunters all around the world.</p>
+    <div class="perk" id="perk">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      <span id="perk-text">+1 Streak Shield for both of you</span>
+    </div>
+    <div class="previews" aria-hidden="true">
+      <div class="preview"><img src="./assets/invite-preview-1.jpg" alt="" loading="eager"></div>
+      <div class="preview"><img src="./assets/invite-preview-2.jpg" alt="" loading="eager"></div>
+    </div>
     <p id="missing">Ask your friend for their hunter name and enter it under “Who invited you?” when you sign up.</p>
     <section id="invite" hidden>
-      <p>Install the app and create your account. When you pick your hunter name, enter <span class="name"></span> under “Who invited you?”.</p>
+      <p id="steps-text">Install the app and create your account. When you pick your hunter name, enter <span class="name"></span> under “Who invited you?”.</p>
       <div class="copy">
         <code class="name"></code>
         <button id="copy" type="button">Copy name</button>
       </div>
-      <span id="feedback" role="status"></span>
-      <p>Already installed? Open the app and the name is filled in for you.</p>
+      <span id="feedback" class="feedback" role="status"></span>
+      <p class="hint" id="already-text">Already installed? Open the app and the name is filled in for you.</p>
       <a class="primary" id="open-app" href="sunsethunters://invite">Open Sunset Hunters Club</a>
     </section>
     <section id="legacy" hidden>
-      <p>Open the app and create your account to join through this invitation.</p>
+      <p id="legacy-open-text">Open the app and create your account to join through this invitation.</p>
       <a class="primary" id="open-app-legacy" href="sunsethunters://invite">Open Sunset Hunters Club</a>
-      <p>Installing for the first time? Copy the code before you download, then paste it under “Invite code” when you pick your hunter name. If the app asks “Who invited you?” instead, enter your friend’s hunter name.</p>
+      <p class="hint" id="legacy-install-text">Installing for the first time? Copy the code before you download, then paste it when you sign up.</p>
       <div class="copy">
         <code id="legacy-code"></code>
         <button id="copy-legacy" type="button">Copy invite code</button>
       </div>
-      <span id="feedback-legacy" role="status"></span>
+      <span id="feedback-legacy" class="feedback" role="status"></span>
     </section>
     <div class="stores">
-      <a class="store" href="https://apps.apple.com/app/sunset-hunters/id6755496827">App Store</a>
-      <a class="store" href="https://play.google.com/apps/testing/club.sunsethunters.app">Google Play</a>
+      <a class="store" id="app-store" href="https://apps.apple.com/app/id6755496827">App Store</a>
+      <a class="store" id="google-play" href="https://play.google.com/store/apps/details?id=club.sunsethunters.app">Google Play</a>
     </div>
   </main>
   <script>
+    const COPY = {
+      en: {
+        pageTitle: 'You’re invited to Sunset Hunters Club',
+        invitedTitle: '{0} invited you',
+        invitedPageTitle: '{0} invited you to Sunset Hunters Club',
+        defaultTitle: 'Chase the next sunset together',
+        pitch: 'One daily golden-hour window. Live sunsets from hunters all around the world.',
+        perk: '+1 Streak Shield for both of you',
+        missing: 'Ask your friend for their hunter name and enter it under “Who invited you?” when you sign up.',
+        steps: 'Install the app and create your account. When picking your hunter name, enter {0} under “Who invited you?” — on Android it fills in automatically.',
+        copyName: 'Copy name',
+        copied: 'Copied! Paste it under “Who invited you?” in the app.',
+        copyFallback: 'Select the name above to copy it.',
+        already: 'Already installed? Open the app and the name is filled in for you.',
+        openApp: 'Open Sunset Hunters Club',
+        iosStore: 'Copy & App Store',
+        iosCopiedOpening: 'Name copied — opening App Store…',
+        legacyOpen: 'Open the app and create your account to join through this invitation.',
+        legacyInstall: 'Installing for the first time? Copy the code before you download, then paste it when you sign up.',
+        copyCode: 'Copy invite code',
+        copyCodeFallback: 'Select the code above to copy it.',
+      },
+      be: {
+        pageTitle: 'Запрашэнне ў Sunset Hunters Club',
+        invitedTitle: '{0} запрашае цябе',
+        invitedPageTitle: '{0} запрашае цябе ў Sunset Hunters Club',
+        defaultTitle: 'Лаві наступны захад сонца разам',
+        pitch: 'Адно штодзённае вакно залатой гадзіны. Жывыя захады сонца з усяго свету.',
+        perk: '+1 Шчыт серыі табе і сябру',
+        missing: 'Спытай псеўданім сябра і ўвядзі яго ў полі «Хто цябе запрасіў?» пры рэгістрацыі.',
+        steps: 'Усталюй праграму і ствары акаўнт. Калі будзеш выбіраць псеўданім, увядзі {0} у полі «Хто цябе запрасіў?» — на Android гэта падставіцца аўтаматычна.',
+        copyName: 'Скапіяваць',
+        copied: 'Скапіявана! Устаў у полі «Хто цябе запрасіў?» у праграме.',
+        copyFallback: 'Выдзелі імя вышэй, каб скапіяваць.',
+        already: 'Праграма ўжо ўсталявана? Адкрый яе — імя падставіцца само.',
+        openApp: 'Адкрыць Sunset Hunters Club',
+        iosStore: 'Скапіяваць і App Store',
+        iosCopiedOpening: 'Імя скапіявана — адкрываем App Store…',
+        legacyOpen: 'Адкрый праграму і ствары акаўнт, каб далучыцца па гэтым запрашэнні.',
+        legacyInstall: 'Усталёўваеш упершыню? Скапіруй код перад спампоўкай і ўстаў пры рэгістрацыі.',
+        copyCode: 'Скапіяваць код',
+        copyCodeFallback: 'Выдзелі код вышэй, каб скапіяваць.',
+      },
+      pl: {
+        pageTitle: 'Zaproszenie do Sunset Hunters Club',
+        invitedTitle: '{0} Cię zaprasza',
+        invitedPageTitle: '{0} zaprasza Cię do Sunset Hunters Club',
+        defaultTitle: 'Złapcie kolejny zachód słońca razem',
+        pitch: 'Jedno codzienne okno złotej godziny. Prawdziwe zachody słońca z całego świata.',
+        perk: '+1 Tarcza serii dla Was obojga',
+        missing: 'Zapytaj znajomego o pseudonim i wpisz go w polu „Kto Cię zaprosił?” podczas rejestracji.',
+        steps: 'Zainstaluj aplikację i załóż konto. Wybierając swój pseudonim, wpisz {0} w polu „Kto Cię zaprosił?” — na Androidzie uzupełni się automatycznie.',
+        copyName: 'Kopiuj',
+        copied: 'Skopiowano! Wklej w polu „Kto Cię zaprosił?” w aplikacji.',
+        copyFallback: 'Zaznacz pseudonim powyżej, aby go skopiować.',
+        already: 'Masz już aplikację? Otwórz ją, a pseudonim uzupełni się sam.',
+        openApp: 'Otwórz Sunset Hunters Club',
+        iosStore: 'Kopiuj i App Store',
+        iosCopiedOpening: 'Skopiowano — otwieram App Store…',
+        legacyOpen: 'Otwórz aplikację i utwórz konto, aby dołączyć przez to zaproszenie.',
+        legacyInstall: 'Instalujesz pierwszy raz? Skopiuj kod przed pobraniem i wklej go podczas rejestracji.',
+        copyCode: 'Kopiuj kod',
+        copyCodeFallback: 'Zaznacz kod powyżej, aby go skopiować.',
+      },
+      uk: {
+        pageTitle: 'Запрошення до Sunset Hunters Club',
+        invitedTitle: '{0} запрошує тебе',
+        invitedPageTitle: '{0} запрошує тебе до Sunset Hunters Club',
+        defaultTitle: 'Лови наступний захід сонця разом',
+        pitch: 'Одне щоденне вікно золотої години. Живі заходи сонця з усього світу.',
+        perk: '+1 Щит серії вам обом',
+        missing: 'Запитай псевдонім друга і введи його в полі «Хто тебе запросив?» під час реєстрації.',
+        steps: 'Встанови застосунок і створи акаунт. Обираючи псевдонім, введи {0} у полі «Хто тебе запросив?» — на Android воно підставиться автоматично.',
+        copyName: 'Скопіювати',
+        copied: 'Скопійовано! Встав у полі «Хто тебе запросив?» у застосунку.',
+        copyFallback: 'Виділи ім’я вище, щоб скопіювати.',
+        already: 'Вже встановлено? Відкрий застосунок — ім’я заповниться автоматично.',
+        openApp: 'Відкрити Sunset Hunters Club',
+        iosStore: 'Скопіювати й App Store',
+        iosCopiedOpening: 'Ім’я скопійовано — відкриваємо App Store…',
+        legacyOpen: 'Відкрий застосунок і створи акаунт, щоб приєднатися за цим запрошенням.',
+        legacyInstall: 'Встановлюєш уперше? Скопіюй код перед завантаженням і встав під час реєстрації.',
+        copyCode: 'Скопіювати код',
+        copyCodeFallback: 'Виділи код вище, щоб скопіювати.',
+      },
+      ru: {
+        pageTitle: 'Приглашение в Sunset Hunters Club',
+        invitedTitle: '{0} приглашает тебя',
+        invitedPageTitle: '{0} приглашает тебя в Sunset Hunters Club',
+        defaultTitle: 'Лови следующий закат вместе',
+        pitch: 'Одно ежедневное окно золотого часа. Живые закаты со всего мира.',
+        perk: '+1 Щит серии вам обоим',
+        missing: 'Спроси псевдоним друга и введи его в поле «Кто тебя пригласил?» при регистрации.',
+        steps: 'Установи приложение и создай аккаунт. При выборе псевдонима введи {0} в поле «Кто тебя пригласил?» — на Android оно подставится автоматически.',
+        copyName: 'Скопировать',
+        copied: 'Скопировано! Вставь в поле «Кто тебя пригласил?» в приложении.',
+        copyFallback: 'Выдели имя выше, чтобы скопировать.',
+        already: 'Приложение уже установлено? Открой его — имя подставится само.',
+        openApp: 'Открыть Sunset Hunters Club',
+        iosStore: 'Скопировать и App Store',
+        iosCopiedOpening: 'Имя скопировано — открываем App Store…',
+        legacyOpen: 'Открой приложение и создай аккаунт, чтобы присоединиться по приглашению.',
+        legacyInstall: 'Устанавливаешь впервые? Скопируй код перед скачиванием и вставь при регистрации.',
+        copyCode: 'Скопировать код',
+        copyCodeFallback: 'Выдели код выше, чтобы скопировать.',
+      },
+      de: {
+        pageTitle: 'Einladung zum Sunset Hunters Club',
+        invitedTitle: '{0} hat dich eingeladen',
+        invitedPageTitle: '{0} hat dich zum Sunset Hunters Club eingeladen',
+        defaultTitle: 'Fangt den nächsten Sonnenuntergang zusammen',
+        pitch: 'Ein tägliches Golden-Hour-Fenster. Echte Sonnenuntergänge aus der ganzen Welt.',
+        perk: '+1 Serien-Schild für euch beide',
+        missing: 'Frag deinen Freund nach seinem Namen und gib ihn bei der Anmeldung unter „Wer hat dich eingeladen?“ ein.',
+        steps: 'Installiere die App und erstelle ein Konto. Gib beim Wählen deines Namens {0} unter „Wer hat dich eingeladen?“ ein — unter Android wird er automatisch ausgefüllt.',
+        copyName: 'Kopieren',
+        copied: 'Kopiert! Füge es in der App unter „Wer hat dich eingeladen?“ ein.',
+        copyFallback: 'Markiere den Namen oben zum Kopieren.',
+        already: 'Schon installiert? Öffne die App — der Name wird automatisch ausgefüllt.',
+        openApp: 'Sunset Hunters Club öffnen',
+        iosStore: 'Kopieren & App Store',
+        iosCopiedOpening: 'Name kopiert — App Store wird geöffnet…',
+        legacyOpen: 'Öffne die App und erstelle ein Konto, um über diese Einladung beizutreten.',
+        legacyInstall: 'Zum ersten Mal? Kopiere den Code vor dem Download und füge ihn bei der Anmeldung ein.',
+        copyCode: 'Code kopieren',
+        copyCodeFallback: 'Markiere den Code oben zum Kopieren.',
+      },
+      fr: {
+        pageTitle: 'Invitation au Sunset Hunters Club',
+        invitedTitle: '{0} t’invite à rejoindre le club',
+        invitedPageTitle: '{0} t’invite au Sunset Hunters Club',
+        defaultTitle: 'Capturez le prochain coucher de soleil ensemble',
+        pitch: 'Une fenêtre quotidienne à l’heure dorée. Des couchers de soleil en direct du monde entier.',
+        perk: '+1 Bouclier de série pour vous deux',
+        missing: 'Demande son pseudo à ton ami et saisis-le dans « Qui t’a invité ? » à l’inscription.',
+        steps: 'Installe l’app et crée ton compte. En choisissant ton pseudo, entre {0} dans « Qui t’a invité ? » — sur Android c’est rempli automatiquement.',
+        copyName: 'Copier',
+        copied: 'Copié ! Colle-le dans « Qui t’a invité ? » dans l’app.',
+        copyFallback: 'Sélectionne le pseudo ci-dessus pour le copier.',
+        already: 'Déjà installée ? Ouvre l’app, le pseudo est prérempli.',
+        openApp: 'Ouvrir Sunset Hunters Club',
+        iosStore: 'Copier et App Store',
+        iosCopiedOpening: 'Pseudo copié — ouverture de l’App Store…',
+        legacyOpen: 'Ouvre l’app et crée ton compte pour rejoindre grâce à cette invitation.',
+        legacyInstall: 'Première installation ? Copie le code avant de télécharger puis colle-le à l’inscription.',
+        copyCode: 'Copier le code',
+        copyCodeFallback: 'Sélectionne le code ci-dessus pour le copier.',
+      },
+      es: {
+        pageTitle: 'Invitación a Sunset Hunters Club',
+        invitedTitle: '{0} te invitó',
+        invitedPageTitle: '{0} te invitó a Sunset Hunters Club',
+        defaultTitle: 'Atrapa el próximo atardecer juntos',
+        pitch: 'Una ventana diaria en la hora dorada. Atardeceres en vivo de todo el mundo.',
+        perk: '+1 Escudo de racha para ambos',
+        missing: 'Pide a tu amigo su nombre de cazador e ingrésalo en «¿Quién te invitó?» al registrarte.',
+        steps: 'Instala la app y crea tu cuenta. Al elegir tu nombre, escribe {0} en «¿Quién te invitó?» — en Android se completa automáticamente.',
+        copyName: 'Copiar',
+        copied: '¡Copiado! Pégalo en «¿Quién te invitó?» dentro de la app.',
+        copyFallback: 'Selecciona el nombre de arriba para copiarlo.',
+        already: '¿Ya la tienes? Abre la app y el nombre aparecerá listo.',
+        openApp: 'Abrir Sunset Hunters Club',
+        iosStore: 'Copiar y App Store',
+        iosCopiedOpening: 'Nombre copiado — abriendo App Store…',
+        legacyOpen: 'Abre la app y crea tu cuenta para unirte con esta invitación.',
+        legacyInstall: '¿Primera vez? Copia el código antes de descargar y pégalo al registrarte.',
+        copyCode: 'Copiar código',
+        copyCodeFallback: 'Selecciona el código de arriba para copiarlo.',
+      },
+    };
+
     const params = new URLSearchParams(location.search);
+    const pickLang = () => {
+      const explicit = (params.get('lang') ?? '').trim().toLowerCase().split(/[-_]/)[0];
+      if (COPY[explicit]) return explicit;
+      const list = Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages : [navigator.language || 'en'];
+      for (const raw of list) {
+        const code = String(raw).toLowerCase().split(/[-_]/)[0];
+        if (COPY[code]) return code;
+      }
+      return 'en';
+    };
+    const lang = pickLang();
+    const tr = COPY[lang];
+    document.documentElement.lang = lang;
+    document.title = tr.pageTitle;
+    document.getElementById('title').textContent = tr.defaultTitle;
+    document.getElementById('pitch').textContent = tr.pitch;
+    document.getElementById('perk-text').textContent = tr.perk;
+    document.getElementById('missing').textContent = tr.missing;
+    document.getElementById('copy').textContent = tr.copyName;
+    document.getElementById('already-text').textContent = tr.already;
+    document.getElementById('open-app').textContent = tr.openApp;
+    document.getElementById('legacy-open-text').textContent = tr.legacyOpen;
+    document.getElementById('open-app-legacy').textContent = tr.openApp;
+    document.getElementById('legacy-install-text').textContent = tr.legacyInstall;
+    document.getElementById('copy-legacy').textContent = tr.copyCode;
+
+    const copyText = async (value) => {
+      try {
+        await navigator.clipboard.writeText(value);
+        return true;
+      } catch {
+        return false;
+      }
+    };
     const copyOnClick = (buttonId, feedbackId, value, fallback) => {
       document.getElementById(buttonId).addEventListener('click', async () => {
         const feedback = document.getElementById(feedbackId);
-        try {
-          await navigator.clipboard.writeText(value);
-          feedback.textContent = 'Copied.';
-        } catch {
-          feedback.textContent = fallback;
-        }
+        feedback.textContent = (await copyText(value)) ? tr.copied : fallback;
       });
     };
     // Adds one to an anonymous total: no nickname, code or identifier is sent. Reloads do not count.
@@ -87,25 +436,50 @@
         body: '{}',
       }).catch(() => {});
     };
+
     // Same rule as the app's validateNickname: 2–30 letters, numbers, spaces, underscores or hyphens.
     const name = (params.get('from') ?? '').trim();
     // One-time codes shared by app versions up to 1.17.1, which still ask for a pasted code.
     const code = params.get('invite') ?? '';
     if (/^[\p{L}\p{M}\p{N} _-]{2,30}$/u.test(name)) {
-      document.title = `${name} invited you to Sunset Hunters Club`;
-      document.getElementById('title').textContent = `${name} invited you`;
+      document.title = tr.invitedPageTitle.replace('{0}', name);
+      document.getElementById('title').textContent = tr.invitedTitle.replace('{0}', name);
       document.getElementById('missing').hidden = true;
       document.getElementById('invite').hidden = false;
-      document.querySelectorAll('.name').forEach(node => { node.textContent = name; });
+      const stepsEl = document.getElementById('steps-text');
+      const [before, after] = tr.steps.split('{0}');
+      stepsEl.textContent = '';
+      stepsEl.append(before);
+      const span = document.createElement('span');
+      span.className = 'name';
+      span.textContent = name;
+      stepsEl.append(span, after ?? '');
+      document.querySelectorAll('.copy .name').forEach(node => { node.textContent = name; });
       document.getElementById('open-app').href = `sunsethunters://invite?from=${encodeURIComponent(name)}`;
-      copyOnClick('copy', 'feedback', name, 'Select the name above to copy it.');
+      // Android Google Play Install Referrer carries `from=<name>` cleanly through install.
+      const playHref = `https://play.google.com/store/apps/details?id=club.sunsethunters.app&referrer=${encodeURIComponent('from=' + name)}`;
+      document.getElementById('google-play').href = playHref;
+      // iOS: copy inviter nickname on App Store tap so the user can tap "Paste" inside the app.
+      const appStoreLink = document.getElementById('app-store');
+      appStoreLink.textContent = tr.iosStore;
+      appStoreLink.addEventListener('click', (event) => {
+        if (!navigator.clipboard?.writeText) return;
+        event.preventDefault();
+        const target = appStoreLink.href;
+        navigator.clipboard.writeText(name).then(() => {
+          document.getElementById('feedback').textContent = tr.iosCopiedOpening;
+        }).catch(() => {}).finally(() => {
+          setTimeout(() => { location.href = target; }, 120);
+        });
+      });
+      copyOnClick('copy', 'feedback', name, tr.copyFallback);
       countOpen();
     } else if (/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(code)) {
       document.getElementById('missing').hidden = true;
       document.getElementById('legacy').hidden = false;
       document.getElementById('legacy-code').textContent = code;
       document.getElementById('open-app-legacy').href = `sunsethunters://invite?invite=${encodeURIComponent(code)}`;
-      copyOnClick('copy-legacy', 'feedback-legacy', code, 'Select the code above to copy it.');
+      copyOnClick('copy-legacy', 'feedback-legacy', code, tr.copyCodeFallback);
       countOpen();
     }
   </script>

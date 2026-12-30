@@ -1,0 +1,30 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appIDs": [
+          "4AMVQR4H44.club.sunsethunters.app"
+        ],
+        "components": [
+          {
+            "/": "/invite.html",
+            "comment": "Matches friend invitation links"
+          },
+          {
+            "/": "/invite*",
+            "comment": "Matches clean invitation paths"
+          },
+          {
+            "/": "/photo.html",
+            "comment": "Matches shared sunset photo links"
+          },
+          {
+            "/": "/photo*",
+            "comment": "Matches clean photo paths"
+          }
+        ]
+      }
+    ]
+  }
+}

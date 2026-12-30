@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "club.sunsethunters.app",
+      "sha256_cert_fingerprints": [
+        "F6:46:23:4C:4A:5B:B6:E4:3E:44:0F:E9:50:B7:1C:CB:21:B5:B4:80:81:C3:39:4D:19:0D:F4:76:69:B1:B3:9D"
+      ]
+    }
+  }
+]

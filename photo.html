@@ -3,10 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="apple-itunes-app" content="app-id=6755496827">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <title>A sunset on Sunset Hunters Club</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Sunset Hunters Club">
+  <meta property="og:title" content="See this sunset on Sunset Hunters Club">
+  <meta property="og:description" content="Open it in the app to see the photo, send a ray, and chase tonight’s golden hour.">
+  <meta property="og:image" content="https://sunsethunters.club/assets/og-invite.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <!-- Shared photo links land here. The page never shows the photo: it opens it in the app,
        where the author is credited. Members share a link, not a copy of someone else's work. -->
   <style>
@@ -23,6 +30,7 @@
     .stores { display: grid; gap: 8px; grid-template-columns: repeat(2, 1fr); margin: 14px 0; }
     .store { color: #fff6ec; background: #49365e; }
     .browser { margin-top: 8px; }
+    .inviter { margin: 0 0 14px; font-size: 14px; color: #ffc53d; font-weight: 600; }
     [hidden] { display: none; }
     .heading { color: #ffad68; font-weight: 650; margin: 0 0 10px; }
   </style>
@@ -30,26 +38,142 @@
 <body>
   <main>
     <p class="heading">Sunset Hunters Club</p>
-    <h1>A sunset shared with you</h1>
+    <h1 id="title">A sunset shared with you</h1>
+    <p id="inviter" class="inviter" hidden></p>
     <p id="missing">This link is incomplete. Ask your friend to share it again.</p>
     <section id="photo" hidden>
-      <p>Open it in the app to see the photo and the hunter who took it.</p>
+      <p id="desc">Open it in the app to see the photo and the hunter who took it.</p>
       <a class="primary" id="open-app" href="sunsethunters://photo">Open in Sunset Hunters Club</a>
       <a class="store browser" id="open-web" href="/app/">Open in browser</a>
-      <p>New to the club? Install the app or continue in the browser, sign in, then open this link again.</p>
+      <p id="new-hint">New to the club? Install the app or continue in the browser, sign in, then open this link again.</p>
     </section>
     <div class="stores">
-      <a class="store" href="https://apps.apple.com/app/sunset-hunters/id6755496827">App Store</a>
-      <a class="store" href="https://play.google.com/apps/testing/club.sunsethunters.app">Google Play</a>
+      <a class="store" id="app-store" href="https://apps.apple.com/app/id6755496827">App Store</a>
+      <a class="store" id="google-play" href="https://play.google.com/store/apps/details?id=club.sunsethunters.app">Google Play</a>
     </div>
   </main>
   <script>
-    const id = new URLSearchParams(location.search).get('photo') ?? '';
+    const COPY = {
+      en: {
+        title: 'A sunset shared with you',
+        sharedBy: 'Shared by {0} · join for +1 Streak Shield',
+        missing: 'This link is incomplete. Ask your friend to share it again.',
+        desc: 'Open it in the app to see the photo and the hunter who took it.',
+        openApp: 'Open in Sunset Hunters Club',
+        openWeb: 'Open in browser',
+        newHint: 'New to the club? Install the app or continue in the browser, sign in, then open this link again.',
+      },
+      be: {
+        title: 'З табой падзяліліся захадам сонца',
+        sharedBy: 'Падзяліўся {0} · +1 Шчыт серыі пры далучэнні',
+        missing: 'Спасылка няпоўная. Папрасі сябра даслаць яе яшчэ раз.',
+        desc: 'Адкрый у праграме, каб убачыць здымак і яго аўтара.',
+        openApp: 'Адкрыць у Sunset Hunters Club',
+        openWeb: 'Адкрыць у браўзеры',
+        newHint: 'Упершыню ў клубе? Усталюй праграму або працягні ў браўзеры, увайдзі і адкрый спасылку зноў.',
+      },
+      pl: {
+        title: 'Udostępniono Ci zachód słońca',
+        sharedBy: 'Od {0} · +1 Tarcza serii po dołączeniu',
+        missing: 'Ten link jest niepełny. Poproś znajomego o ponowne wysłanie.',
+        desc: 'Otwórz w aplikacji, aby zobaczyć zdjęcie i jego autora.',
+        openApp: 'Otwórz w Sunset Hunters Club',
+        openWeb: 'Otwórz w przeglądarce',
+        newHint: 'Pierwszy raz w klubie? Zainstaluj aplikację lub otwórz w przeglądarce i zaloguj się.',
+      },
+      uk: {
+        title: 'З тобою поділилися заходом сонця',
+        sharedBy: 'Поділився {0} · +1 Щит серії при приєднанні',
+        missing: 'Посилання неповне. Попроси друга надіслати його ще раз.',
+        desc: 'Відкрий у застосунку, щоб побачити фото та його автора.',
+        openApp: 'Відкрити в Sunset Hunters Club',
+        openWeb: 'Відкрити у браузері',
+        newHint: 'Вперше у клубі? Встанови застосунок або продовж у браузері, увійди й відкрий посилання знову.',
+      },
+      ru: {
+        title: 'С тобой поделились закатом',
+        sharedBy: 'Поделился {0} · +1 Щит серии при вступлении',
+        missing: 'Ссылка неполная. Попроси друга отправить её ещё раз.',
+        desc: 'Открой в приложении, чтобы увидеть фото и его автора.',
+        openApp: 'Открыть в Sunset Hunters Club',
+        openWeb: 'Открыть в браузере',
+        newHint: 'Впервые в клубе? Установи приложение или открой в браузере, войди и открой ссылку снова.',
+      },
+      de: {
+        title: 'Ein Sonnenuntergang wurde geteilt',
+        sharedBy: 'Geteilt von {0} · +1 Serien-Schild beim Beitritt',
+        missing: 'Dieser Link ist unvollständig. Bitte deinen Freund, ihn erneut zu teilen.',
+        desc: 'Öffne die App, um das Foto und den Fotografen zu sehen.',
+        openApp: 'In Sunset Hunters Club öffnen',
+        openWeb: 'Im Browser öffnen',
+        newHint: 'Neu im Club? Installiere die App oder öffne sie im Browser und melde dich an.',
+      },
+      fr: {
+        title: 'Un coucher de soleil partagé avec toi',
+        sharedBy: 'Partagé par {0} · +1 Bouclier de série à l’inscription',
+        missing: 'Ce lien est incomplet. Demande à ton ami de le renvoyer.',
+        desc: 'Ouvre-le dans l’app pour voir la photo et son auteur.',
+        openApp: 'Ouvrir dans Sunset Hunters Club',
+        openWeb: 'Ouvrir dans le navigateur',
+        newHint: 'Nouveau dans le club ? Installe l’app ou continue dans le navigateur, puis connecte-toi.',
+      },
+      es: {
+        title: 'Te compartieron un atardecer',
+        sharedBy: 'Compartido por {0} · +1 Escudo de racha al unirte',
+        missing: 'Este enlace está incompleto. Pide a tu amigo que lo comparta de nuevo.',
+        desc: 'Ábrelo en la app para ver la foto y al cazador que la tomó.',
+        openApp: 'Abrir en Sunset Hunters Club',
+        openWeb: 'Abrir en el navegador',
+        newHint: '¿Nuevo en el club? Instala la app o sigue en el navegador e inicia sesión.',
+      },
+    };
+    const params = new URLSearchParams(location.search);
+    const pickLang = () => {
+      const explicit = (params.get('lang') ?? '').trim().toLowerCase().split(/[-_]/)[0];
+      if (COPY[explicit]) return explicit;
+      const list = Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages : [navigator.language || 'en'];
+      for (const raw of list) {
+        const code = String(raw).toLowerCase().split(/[-_]/)[0];
+        if (COPY[code]) return code;
+      }
+      return 'en';
+    };
+    const lang = pickLang();
+    const tr = COPY[lang];
+    document.documentElement.lang = lang;
+    document.getElementById('title').textContent = tr.title;
+    document.getElementById('missing').textContent = tr.missing;
+    document.getElementById('desc').textContent = tr.desc;
+    document.getElementById('open-app').textContent = tr.openApp;
+    document.getElementById('open-web').textContent = tr.openWeb;
+    document.getElementById('new-hint').textContent = tr.newHint;
+
+    const id = params.get('photo') ?? '';
+    const rawFrom = (params.get('from') ?? '').trim();
+    const from = /^[\p{L}\p{M}\p{N} _-]{2,30}$/u.test(rawFrom) ? rawFrom : '';
+    if (from) {
+      const inv = document.getElementById('inviter');
+      inv.textContent = tr.sharedBy.replace('{0}', from);
+      inv.hidden = false;
+      document.getElementById('google-play').href =
+        `https://play.google.com/store/apps/details?id=club.sunsethunters.app&referrer=${encodeURIComponent('from=' + from)}`;
+      const appStoreLink = document.getElementById('app-store');
+      appStoreLink.addEventListener('click', (event) => {
+        if (!navigator.clipboard?.writeText) return;
+        event.preventDefault();
+        const target = appStoreLink.href;
+        navigator.clipboard.writeText(from).catch(() => {}).finally(() => {
+          setTimeout(() => { location.href = target; }, 100);
+        });
+      });
+    }
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
       document.getElementById('missing').hidden = true;
       document.getElementById('photo').hidden = false;
-      document.getElementById('open-app').href = `sunsethunters://photo?photo=${encodeURIComponent(id)}`;
-      document.getElementById('open-web').href = `/app/?photo=${encodeURIComponent(id)}`;
+      const suffix = from ? `&from=${encodeURIComponent(from)}` : '';
+      document.getElementById('open-app').href = `sunsethunters://photo?photo=${encodeURIComponent(id)}${suffix}`;
+      document.getElementById('open-web').href = `/app/?photo=${encodeURIComponent(id)}${suffix}`;
     }
   </script>
 </body>
