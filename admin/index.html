@@ -80,6 +80,26 @@
   .bar-row .fill{height:100%;background:var(--accent);border-radius:5px;min-width:2px}
   .bar-row .num{color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
   .bar-row .num b{color:var(--ink);font-weight:600}
+  #kpi-week{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #kpi-week .tile:first-child{border-color:color-mix(in srgb,var(--s3) 50%,var(--line))}
+  @media(max-width:1100px){#kpi-week{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:610px){#kpi-week{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .photo-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+  .photo-head button{font-size:12px}
+  #funnel{display:grid;grid-template-columns:max-content 1fr max-content;gap:12px 10px;margin:16px 0}
+  #funnel .bar-row{display:contents}
+  #funnel .num{text-align:right}
+  #funnel .bar-row .fill{background:var(--s3)}
+  #funnel .bar-row:first-child .fill{background:var(--s1)}
+  #funnel .bar-row:last-child .fill{background:var(--s2)}
+  #funnel .empty{grid-column:1/-1;padding:10px 0;font-size:13px;color:var(--ink-2)}
+  #funnel-verdict{border-top:1px solid var(--line);padding-top:10px}
+  #funnel-verdict b,#authors-note b{font-weight:600;color:var(--ink)}
+  #authors-note{margin:4px 0 6px}
+  .panel.photo-weeks{padding-bottom:16px}
+  .photo-weeks summary{font-weight:600;color:var(--ink)}
+  .photo-weeks .sub{margin-top:8px}
+  #funnel-weeks tr>:first-child{position:sticky;left:0;background:var(--surface);border-right:1px solid var(--line)}
   .sources{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 
   table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -148,6 +168,40 @@
       <h2>Тыдзень супраць мінулага</h2>
       <p class="notes" id="week-range"></p>
       <div class="grid kpis" id="kpi-week"></div>
+    </section>
+
+    <section data-mk>
+      <h2>Аўтары і першыя публікацыі</h2>
+      <div class="grid charts">
+        <div class="panel">
+          <h3>Унікальныя аўтары за тыдзень</h3>
+          <div class="sub">12 поўных тыдняў. Кожнага аўтара лічым адзін раз за тыдзень.</div>
+          <div class="legend" id="authors-legend"></div>
+          <div class="chart" id="chart-authors"></div>
+          <p class="notes dyn" id="authors-note"></p>
+        </div>
+        <div class="panel">
+          <div class="photo-head">
+            <h3>Варонка да другога фота</h3>
+            <div class="seg" id="funnel-period" role="group" aria-label="Перыяд рэгістрацыі для варонкі">
+              <button data-period="selected" aria-pressed="true">Выбраны перыяд</button>
+              <button data-period="weeks" aria-pressed="false">12 тыдняў</button>
+            </div>
+          </div>
+          <div class="sub" id="funnel-sub"></div>
+          <div class="bars" id="funnel"></div>
+          <ul class="verdicts dyn" id="funnel-verdict"></ul>
+        </div>
+      </div>
+      <details class="panel photo-weeks">
+        <summary>Аўтары і варонка па тыднях</summary>
+        <div class="sub">Аўтараў лічым па даце публікацыі, варонку — па тыдні рэгістрацыі. «Чакаем» азначае, што яшчэ не ва ўсіх прайшло 7 або 14 дзён.</div>
+        <div class="scroll dyn" id="funnel-weeks"></div>
+      </details>
+    </section>
+
+    <section data-mk>
+      <h2>Новыя месцы за тыдзень</h2>
       <div class="grid charts" style="margin-top:12px">
         <div class="panel"><h3>Новыя краіны</h3><div class="sub">Першае фота з краіны зроблена ў гэтыя 7 дзён</div><div class="dyn" id="new-countries"></div></div>
         <div class="panel"><h3>Новыя гарады</h3><div class="sub">Першае фота з горада зроблена ў гэтыя 7 дзён</div><div class="dyn" id="new-cities"></div></div>
@@ -190,14 +244,6 @@
         <h3>Кагорты па тыдні рэгістрацыі</h3>
         <div class="sub">Доля кагорты, што была актыўнай на N-ы тыдзень пасля рэгістрацыі (дзень рэгістрацыі не лічыцца)</div>
         <div class="scroll" id="cohorts"></div>
-      </div>
-    </section>
-
-    <section data-mk>
-      <h2>Варонка актывацыі</h2>
-      <div class="grid charts" style="align-items:start">
-        <div class="panel"><h3>Ад рэгістрацыі да другога фота</h3><div class="sub" id="funnel-sub"></div><div class="bars" id="funnel"></div><p class="notes dyn" id="funnel-verdict"></p></div>
-        <div class="panel"><h3>Па тыднях рэгістрацыі</h3><div class="sub">«Чакаем» — яшчэ не ва ўсіх прайшло 7 або 14 дзён</div><div class="scroll dyn" id="funnel-weeks"></div></div>
       </div>
     </section>
 
@@ -272,7 +318,9 @@
           <li><b>Тыдзень</b> у параўнанні, графіку retention, варонцы і запрашэннях — 7 поўных дзён да ўчора (або да канца перыяду, калі ён раней). Няпоўны сённяшні дзень не лічыцца.</li>
           <li><b>Графік retention</b> лічыць, хто быў актыўны на 1–7 і на 8–28 дзень пасля рэгістрацыі. Ва ўсіх кагорт аднолькавае акно, таму іх можна параўноўваць; пліткі D1 / D7 / D30 («або пазней») для гэтага не падыходзяць. «Актыўныя мінулага тыдня» — доля актыўных у папярэднія 7 дзён, што вярнуліся ў гэтыя.</li>
           <li><b>Выснова пра retention</b> параўноўвае апошнія 4 поўныя тыдні з 4 папярэднімі. «Можа быць выпадковасцю» — розніца меншая за звычайны роскід пры такой колькасці людзей.</li>
-          <li><b>Варонка</b>: першае апублікаванае фота за 7 дзён пасля рэгістрацыі, другое — за 14. Выдаленыя пазней фота таксама лічацца.</li>
+          <li><b>Унікальныя аўтары</b> — людзі, якія апублікавалі хаця б адно фота за тыдзень. «Упершыню» азначае першую публікацыю за ўвесь час, «У розныя дні» — публікацыі як мінімум у два дні за тыдзень. Адзін аўтар можа ўваходзіць у абедзве групы.</li>
+          <li><b>Варонка</b> улічвае рэгістрацыі з выбранага перыяду або за 12 поўных тыдняў. Першае фота — ад дня рэгістрацыі (дзень 0) да канца 7-га дня, другое — да канца 14-га дня сярод тых, хто прайшоў першы этап. Працэнты на палосах разлічаны ад усіх рэгістрацый з поўнымі 14 днямі. Асобны вынік за 7 дзён улічвае і навейшыя акаўнты.</li>
+          <li>Для аўтараў і варонкі пераздымкі лічацца адной публікацыяй, выдаленыя пазней фота таксама ўлічваюцца.</li>
           <li><b>Новы горад або краіна</b> — месца, адкуль раней не было бачных фота. Вядомыя варыянты назвы (Warsaw, Warszawa, Варшава) аб'яднаныя.</li>
           <li><b>Запрашэнне</b> — новы карыстальнік указаў, хто яго запрасіў, і сервер гэта пацвердзіў. «Падзяліліся» і «адкрылі старонку» — ананімныя лічыльнікі без звесткі, хто гэта зрабіў. Android лічыць і тыя выпадкі, калі меню «Падзяліцца» адкрылі і закрылі.</li>
           <li><b>Churn rate</b> — доля актыўных у папярэднім перыядзе, што не былі актыўнымі ў бягучым. <b>Вярнуліся</b> — актыўныя цяпер, але не ў папярэднім перыядзе (і зарэгістраваныя раней за яго).</li>
@@ -288,7 +336,7 @@
 <script type="module">
   import { previewUrl } from './api.mjs';
   import { adminFetch, SignedOut, startAdmin } from './shell.mjs';
-  import { FEW, funnel, marksByStep, rates, trend } from './stats.mjs';
+  import { FEW, marksByStep, photoFunnel, rates, trend } from './stats.mjs?v=20261230';
 
   const FIRST_DAY = '2025-10-01';
   const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -632,6 +680,63 @@
     t.append(head, body); el.append(t);
   }
 
+  function renderPhotoFunnel(mk) {
+    const group = $('funnel-period');
+    group.hidden = !mk.photo_funnel;
+    const selection = group.querySelector('[aria-pressed=true]').dataset.period === 'selected' ? mk.photo_funnel : null;
+    const f = photoFunnel(mk.weeks, selection);
+    const from = selection ? state.data.range.from : mk.weeks[0].from;
+    const dated = iso => from.slice(0, 4) === mk.last_day.slice(0, 4) ? dayLabel(iso) : dayLong.format(toDate(iso));
+    const period = from <= mk.last_day ? `${dated(from)} – ${dated(mk.last_day)}` : 'Няма поўных дзён';
+    $('funnel-sub').textContent = `${period} · Першае фота да канца 7-га дня, другое — да канца 14-га. На ўсіх этапах толькі ўдзельнікі з поўнымі 14 днямі.`;
+    barList($('funnel'), f.steps, { valueKey: 'n', suffix: r => ` · ${fmtPct(r.percent)}` });
+    if (!f.steps.length) {
+      $('funnel').firstChild.textContent = selection?.total === 0 ? 'За поўныя дні перыяду няма рэгістрацый.'
+        : 'Пакуль няма рэгістрацый з поўнымі 14 днямі.';
+    }
+    const verdict = $('funnel-verdict'); verdict.replaceChildren();
+    const item = (label, value) => {
+      const li = document.createElement('li'), b = document.createElement('b');
+      b.textContent = value; li.append(label, b); verdict.append(li);
+    };
+    if (f.first) item('Ад першага фота да другога — ', share(f.second, f.first));
+    if (f.steps.length) item('Без першага фота за 7 дзён — ', fmt(f.lostFirst));
+    if (f.first) item('Без другога фота за 14 дзён — ', fmt(f.lostSecond));
+    if (f.waiting) item('Яшчэ чакаем 14-га дня — ', fmt(f.waiting));
+    if (selection?.ready_7 && selection.ready_7 > selection.signups)
+      item('Першае фота сярод усіх з поўнымі 7 днямі — ', share(selection.first_7, selection.ready_7));
+    verdict.hidden = !verdict.childElementCount;
+  }
+  $('funnel-period').addEventListener('click', e => {
+    const button = e.target.closest('button');
+    if (!button || !state.data?.marketing) return;
+    for (const b of $('funnel-period').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === button));
+    renderPhotoFunnel(state.data.marketing);
+  });
+
+  function renderAuthors(mk, labels, titles, marks) {
+    const { weeks } = mk, now = weeks.at(-1);
+    if (now.authors == null) {
+      $('authors-legend').replaceChildren();
+      $('chart-authors').replaceChildren();
+      $('authors-note').textContent = 'Даныя пра аўтараў пакуль недаступныя.';
+      return;
+    }
+    const series = [
+      { name: 'Усе аўтары', color: COLORS.mau, values: weeks.map(w => w.authors) },
+      { name: 'Упершыню', color: COLORS.wau, values: weeks.map(w => w.new_authors) },
+      { name: 'У розныя дні', color: COLORS.dau, values: weeks.map(w => w.multi_day_authors) },
+    ];
+    legend($('authors-legend'), series, marks);
+    lineChart($('chart-authors'), { labels, titles, series: series.map(s => ({ ...s, dots: true })), marks });
+    const note = $('authors-note'); note.replaceChildren();
+    if (now.authors) {
+      const b = document.createElement('b'); b.textContent = titles.at(-1);
+      note.append(b, ` · Упершыню апублікавалі фота ${fmt(now.new_authors)} з ${fmt(now.authors)}. Публікавалі ў розныя дні — ${fmt(now.multi_day_authors)}.`);
+    } else note.textContent = 'За апошні поўны тыдзень публікацый не было.';
+  }
+
+
   function renderMarketing(mk) {
     for (const el of document.querySelectorAll('[data-mk]')) el.hidden = !mk;
     $('mk-error').textContent = mk ? '' : 'Параўнанне тыдняў, графік retention, варонка, запрашэнні, гарады і кампаніі зараз недаступныя. Астатняя статыстыка працуе.';
@@ -642,7 +747,7 @@
     $('week-range').textContent = `${span(now)} супраць ${span(prev)}. Поўныя дні, незалежна ад даўжыні фільтра.`;
 
     const w = $('kpi-week'); w.replaceChildren();
-    for (const [key, label] of [['new_users', 'Новыя карыстальнікі'], ['active', 'Актыўныя'], ['photos', 'Апублікаваныя фота'], ['rays', 'Прамяні'], ['invited', 'Прыйшлі па інвайце']])
+    for (const [key, label] of [['authors', 'Унікальныя аўтары'], ['new_users', 'Новыя карыстальнікі'], ['active', 'Актыўныя'], ['photos', 'Апублікаваныя фота'], ['rays', 'Прамяні'], ['invited', 'Прыйшлі па інвайце']])
       tile(w, { label, value: fmt(now[key]), delta: change(now[key], prev[key]), deltaText: { suffix: `· было ${fmt(prev[key])}` }, note: `Тыднем раней — ${fmt(prev[key])}` });
 
     const cityName = c => c.country === 'Unknown' ? c.city : `${c.city}, ${countryName(c.country)}`;
@@ -679,18 +784,13 @@
     legend($('retention-legend'), lines, marks);
     lineChart($('chart-retention'), { labels, titles, series: lines, unit: '%', marks });
 
-    // Activation
-    const f = funnel(weeks);
-    $('funnel-sub').textContent = `Рэгістрацыі за ${fmt(f.weeks)} тыдз., пасля якіх прайшло не менш за 14 дзён. Першае фота — за 7 дзён, другое — за 14`;
-    const steps = [['Рэгістрацыя', f.signups], ['Першае фота', f.first], ['Другое фота', f.second]];
-    barList($('funnel'), f.signups ? steps.map(([key, n]) => ({ key, n })) : [], { valueKey: 'n', suffix: r => ` · ${fmtPct(pct(r.n, f.signups))}` });
-    const lostFirst = f.signups - f.first, lostSecond = f.first - f.second;
-    $('funnel-verdict').textContent = !f.signups ? '' : f.signups < FEW ? 'Замала рэгістрацый для высновы.'
-      : lostFirst >= lostSecond ? `Найбольшая страта — да першага фота: ${share(lostFirst, f.signups)} не апублікавалі нічога за 7 дзён.`
-      : `Найбольшая страта — пасля першага фота: ${share(lostSecond, f.first)} не зрабілі другога.`;
-    const step = (n, size) => n == null ? { text: 'чакаем', className: 'few' } : share(n, size);
-    table($('funnel-weeks'), ['Тыдзень', 'Рэгістрацыі', 'Першае фота', 'Другое фота'],
-      weeks.map(x => [span(x), fmt(x.new_users), step(x.first_photo, x.new_users), step(x.second_photo, x.new_users)]).reverse(), '');
+    renderAuthors(mk, labels, titles, marks);
+    renderPhotoFunnel(mk);
+    const step = (n, size) => !size ? '—' : n == null ? { text: 'чакаем', className: 'few' } : share(n, size);
+    table($('funnel-weeks'), ['Тыдзень', 'Аўтары', 'Упершыню', 'У розныя дні', 'Рэгістрацыі', 'Першае фота', 'Другое фота', 'Ад 1-га да 2-га'],
+      weeks.map(x => [span(x), fmt(x.authors), fmt(x.new_authors), fmt(x.multi_day_authors), fmt(x.new_users),
+        step(x.first_photo, x.new_users), step(x.second_photo, x.new_users),
+        x.first_photo == null ? step(null, x.new_users) : step(x.second_photo, x.first_photo)]).reverse(), '');
 
     // Invitations
     const inv = $('kpi-invites'); inv.replaceChildren();

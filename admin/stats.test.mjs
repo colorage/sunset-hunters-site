@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { funnel, marksByStep, rates, trend } from './stats.mjs';
+import { funnel, marksByStep, photoFunnel, rates, trend } from './stats.mjs';
 
 const weeks = (...rows) => rows.map(([hit, size]) => ({ hit, size }));
 
@@ -25,6 +25,21 @@ test('funnel counts only weeks old enough for the second photo', () => {
     { new_users: 10, first_photo: 4, second_photo: 2 },
     { new_users: 5, first_photo: 3, second_photo: null },
   ]), { weeks: 1, signups: 10, first: 4, second: 2 });
+});
+
+test('photo funnel uses the selected 14-day cohort throughout, even with newer first photos', () => {
+  const f = photoFunnel([], { total: 17, ready_7: 14, first_7: 8, signups: 10, first: 5, second: 2 });
+  assert.deepEqual(f.steps.map(s => [s.n, s.percent]), [[10, 100], [5, 50], [2, 20]]);
+  assert.deepEqual([f.lostFirst, f.lostSecond, f.waiting], [5, 3, 7]);
+});
+
+test('pending signups are not failures and zero conversions remain visible', () => {
+  const pending = photoFunnel([], { total: 8, signups: 0, first: 0, second: 0 });
+  assert.deepEqual(pending.steps, []);
+  assert.equal(pending.waiting, 8);
+  const mature = photoFunnel([{ new_users: 3, first_photo: 0, second_photo: 0 }]);
+  assert.deepEqual(mature.steps.map(s => s.percent), [100, 0, 0]);
+  assert.equal(mature.waiting, null);
 });
 
 test('marks land on their step and stay off the chart outside it', () => {

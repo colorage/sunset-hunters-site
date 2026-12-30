@@ -31,6 +31,21 @@ export function funnel(weeks) {
   return { weeks: ready.length, signups: sum('new_users'), first: sum('first_photo'), second: sum('second_photo') };
 }
 
+// Only people with a full 14 days belong in the three bars. The separate 7-day
+// result can be more recent, so it must never be the denominator for step two.
+export function photoFunnel(weeks, selection) {
+  const { signups, first, second } = selection ?? funnel(weeks);
+  return {
+    steps: signups ? [
+      { key: 'Рэгістрацыя', n: signups, percent: 100 },
+      { key: 'Першае фота', n: first, percent: rate(first, signups) },
+      { key: 'Другое фота', n: second, percent: rate(second, signups) },
+    ] : [],
+    first, second, lostFirst: signups - first, lostSecond: first - second,
+    waiting: selection ? selection.total - signups : null,
+  };
+}
+
 /** Puts each mark on the chart step its day belongs to. `starts` are ascending ISO days, `last` the final day shown. */
 export function marksByStep(marks, starts, last) {
   const steps = new Map();

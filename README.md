@@ -53,7 +53,13 @@ Run `node --test admin/*.test.mjs admin/*/*.test.mjs` for the address and displa
 `admin/index.html` is a dashboard with DAU/WAU/MAU, growth, retention,
 churn, engagement, acquisition sources and photo counts. The marketing part compares the last seven
 complete days with the seven before them (with new countries and cities) and shows a 12-week retention
-trend, the activation funnel, invitations, source quality, top cities and campaign marks.
+trend, weekly unique authors, the photo funnel, invitations, source quality, top cities and campaign marks.
+The author chart counts each publisher once per complete week and breaks out first-ever publishers
+and authors posting on multiple days. The funnel uses signups in the selected range by default and
+can switch to the last 12 complete weeks. Its three bars use a shared 14-day cohort. The separate
+7-day figure includes more recent signups when eligible.
+Apply the app repository's `202612300001_admin_photo_metrics.sql` after the two December 27 statistics
+migrations. The existing `admin-stats` function forwards the new fields without a redeploy.
 It holds no data itself: it asks the `admin-stats` Supabase Edge Function (app repository,
 `supabase/functions/admin-stats`) and saves campaign marks through `admin-marks`. When the marketing part
 fails, `marketing` is `null` and the rest of the page still works. `admin/stats.mjs` holds the rules for conclusions.
