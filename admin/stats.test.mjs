@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { funnel, marksByStep, photoFunnel, rates, trend } from './stats.mjs';
+import { funnel, marksByStep, photoFunnel, rates, trend, stepTable } from './stats.mjs';
 
 const weeks = (...rows) => rows.map(([hit, size]) => ({ hit, size }));
 
@@ -46,4 +46,11 @@ test('marks land on their step and stay off the chart outside it', () => {
   const at = marksByStep([{ day: '2026-12-01' }, { day: '2026-12-08' }, { day: '2026-12-14' }, { day: '2026-12-15' }, { day: '2026-11-30' }],
     ['2026-12-01', '2026-12-08'], '2026-12-14');
   assert.deepEqual([...at].map(([i, m]) => [i, m.length]), [[0, 1], [1, 2]]);
+});
+
+test('steps compare with the first one, per platform and together', () => {
+  const rows = [{ platform: 'ios', signup_completed: 4, first_photo_published: 2 }, { platform: 'unknown', signup_completed: 1, first_photo_published: 0 }];
+  assert.deepEqual(stepTable(rows, ['ios', 'android']).map(s => [s.key, ...s.cells.map(c => `${c.n}/${c.size}`)]),
+    [['signup_completed', '4/4', '0/0', '5/5'], ['first_photo_published', '2/4', '0/0', '2/5']]);
+  assert.deepEqual(stepTable([], ['ios']), []);
 });

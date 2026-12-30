@@ -46,6 +46,21 @@ export function photoFunnel(weeks, selection) {
   };
 }
 
+export const APP_STEPS = [
+  ['first_open', 'Адкрылі праграму'], ['onboarding_completed', 'Прайшлі знаёмства'], ['signup_completed', 'Зарэгістраваліся'],
+  ['nickname_completed', 'Выбралі нік'], ['reminder_enabled', 'Уключылі напаміны'], ['camera_opened', 'Адкрылі камеру'],
+  ['first_photo_published', 'Першае фота'], ['second_photo_published', 'Другое фота'], ['invite_accepted', 'Прыйшлі па запрашэнні'],
+];
+/** Counts per step for each platform and together, with the share of the first step they have. */
+export function stepTable(rows, platforms) {
+  const steps = APP_STEPS.filter(([key]) => rows.some(row => row[key] != null));
+  const groups = [...platforms.map(p => rows.filter(row => row.platform === p)), rows];
+  return steps.map(([key, label]) => ({ key, label, cells: groups.map(group => {
+    const sum = k => group.reduce((total, row) => total + row[k], 0);
+    return { n: sum(key), size: sum(steps[0][0]) };
+  }) }));
+}
+
 /** Puts each mark on the chart step its day belongs to. `starts` are ascending ISO days, `last` the final day shown. */
 export function marksByStep(marks, starts, last) {
   const steps = new Map();

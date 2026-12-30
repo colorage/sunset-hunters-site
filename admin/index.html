@@ -126,6 +126,8 @@
   .mark-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0 12px}
   .mark-form label{display:grid;gap:4px;font-size:12px;color:var(--ink-2)}
   .mark-form label.wide{flex:1 1 220px}
+  .mark-form label[hidden]{display:none}
+  #store-table td,#account-steps td,#install-steps td{white-space:nowrap}
   .mark-form input,.mark-form select{width:100%;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;color:var(--ink)}
   td.text{white-space:normal;min-width:160px;text-align:left}
   th.text{text-align:left}
@@ -198,6 +200,42 @@
         <div class="sub">Аўтараў лічым па даце публікацыі, варонку — па тыдні рэгістрацыі. «Чакаем» азначае, што яшчэ не ва ўсіх прайшло 7 або 14 дзён.</div>
         <div class="scroll dyn" id="funnel-weeks"></div>
       </details>
+    </section>
+
+    <section id="path">
+      <h2>Шлях ад крамы да другога фота</h2>
+      <p class="error" id="path-error" role="status" hidden></p>
+      <div class="grid charts" id="path-panels">
+        <div class="panel">
+          <h3>Крамы</h3>
+          <div class="sub">За выбраны перыяд, паводле імпартаваных файлаў. Рэгістрацыі — толькі за дні, дзе ёсць спампоўкі.</div>
+          <div class="scroll dyn" id="store-table"></div>
+          <details id="store-import">
+            <summary>Імпартаваць CSV</summary>
+            <p class="notes">Экспартуй лічбы па днях без разбіўкі: <a href="https://appstoreconnect.apple.com/analytics" target="_blank" rel="noopener">App Store Connect</a> → Analytics → Metrics, <a href="https://play.google.com/console" target="_blank" rel="noopener">Play Console</a> → Store performance. Можна некалькі файлаў па чарзе: новы дапаўняе ранейшыя.</p>
+            <form class="mark-form" id="store-form">
+              <label>Крама <select name="store"><option value="ios">App Store</option><option value="android">Google Play</option></select></label>
+              <label class="wide">Файл <input type="file" name="file" accept=".csv,.tsv,.txt,text/csv" required></label>
+              <label data-metric="impressions" hidden>Паказы <select name="impressions"></select></label>
+              <label data-metric="page_views" hidden>Прагляды старонкі <select name="page_views"></select></label>
+              <label data-metric="downloads" hidden>Спампоўкі <select name="downloads"></select></label>
+              <button class="ghost" disabled>Захаваць</button>
+            </form>
+            <p class="notes" id="store-preview" role="status"></p>
+            <p class="error" id="store-error" role="alert"></p>
+          </details>
+        </div>
+        <div class="panel">
+          <h3>Усе новыя акаўнты</h3>
+          <div class="sub">Рэгістрацыі за выбраны перыяд і тое, што гэтыя людзі зрабілі на сёння</div>
+          <div class="scroll dyn" id="account-steps"></div>
+        </div>
+        <div class="panel" style="grid-column:1/-1">
+          <h3>Ад першага адкрыцця</h3>
+          <div class="sub" id="install-sub"></div>
+          <div class="scroll dyn" id="install-steps"></div>
+        </div>
+      </div>
     </section>
 
     <section data-mk>
@@ -321,6 +359,8 @@
           <li><b>Унікальныя аўтары</b> — людзі, якія апублікавалі хаця б адно фота за тыдзень. «Упершыню» азначае першую публікацыю за ўвесь час, «У розныя дні» — публікацыі як мінімум у два дні за тыдзень. Адзін аўтар можа ўваходзіць у абедзве групы.</li>
           <li><b>Варонка</b> улічвае рэгістрацыі з выбранага перыяду або за 12 поўных тыдняў. Першае фота — ад дня рэгістрацыі (дзень 0) да канца 7-га дня, другое — да канца 14-га дня сярод тых, хто прайшоў першы этап. Працэнты на палосах разлічаны ад усіх рэгістрацый з поўнымі 14 днямі. Асобны вынік за 7 дзён улічвае і навейшыя акаўнты.</li>
           <li>Для аўтараў і варонкі пераздымкі лічацца адной публікацыяй, выдаленыя пазней фота таксама ўлічваюцца.</li>
+          <li><b>Ад першага адкрыцця</b> лічацца толькі тэлефоны, дзе ўладальнік уключыў «Дапамажы палепшыць праграму». Гэта частка новых людзей, таму глядзі на долі, а не на колькасць. Этапы не абавязкова ідуць па чарзе, працэнт — ад першага радка. Рэгістрацыю, нік, фота і запрашэнні бяром з акаўнта. Крокі захоўваюцца 12 месяцаў.</li>
+          <li><b>Крамы</b>: App Store лічыць прагляды старонкі, Google Play — яе наведвальнікаў, таму паміж сабой іх не параўноўвай.</li>
           <li><b>Новы горад або краіна</b> — месца, адкуль раней не было бачных фота. Вядомыя варыянты назвы (Warsaw, Warszawa, Варшава) аб'яднаныя.</li>
           <li><b>Запрашэнне</b> — новы карыстальнік указаў, хто яго запрасіў, і сервер гэта пацвердзіў. «Падзяліліся» і «адкрылі старонку» — ананімныя лічыльнікі без звесткі, хто гэта зрабіў. Android лічыць і тыя выпадкі, калі меню «Падзяліцца» адкрылі і закрылі.</li>
           <li><b>Churn rate</b> — доля актыўных у папярэднім перыядзе, што не былі актыўнымі ў бягучым. <b>Вярнуліся</b> — актыўныя цяпер, але не ў папярэднім перыядзе (і зарэгістраваныя раней за яго).</li>
@@ -336,7 +376,8 @@
 <script type="module">
   import { previewUrl } from './api.mjs';
   import { adminFetch, SignedOut, startAdmin } from './shell.mjs';
-  import { FEW, marksByStep, photoFunnel, rates, trend } from './stats.mjs?v=20261230';
+  import { FEW, marksByStep, photoFunnel, rates, stepTable, trend } from './stats.mjs?v=20261230b';
+  import { decode, METRICS, parseStoreCsv, storeRows } from './store-csv.mjs';
 
   const FIRST_DAY = '2025-10-01';
   const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -833,6 +874,76 @@
     }), 'Пазнак пакуль няма. Дадай рэліз, пост або калабарацыю, каб бачыць іх на графіках.');
   }
 
+  function renderPath(funnel) {
+    $('path-panels').hidden = !funnel;
+    $('path-error').hidden = !!funnel;
+    $('path-error').textContent = funnel ? '' : 'Шлях ад крамы да фота зараз недаступны. Астатняя статыстыка працуе.';
+    if (!funnel) return;
+    const part = (n, size) => n == null ? '—' : size ? `${fmt(n)} · ${fmtPct(pct(n, size))}` : fmt(n);
+    table($('store-table'), ['Крама', 'Паказы', 'Старонка', 'Спампоўкі', 'Рэгістрацыі', 'Дні'], funnel.stores.map(s => [
+      s.store === 'ios' ? 'App Store' : 'Google Play', fmt(s.impressions), part(s.page_views, s.impressions), part(s.downloads, s.page_views),
+      s.downloads == null ? '—' : part(s.signups, s.downloads), `${dayLabel(s.from_day)} – ${dayLabel(s.to_day)} (${fmt(s.days)})`]),
+      'За гэты перыяд няма імпартаваных лічбаў. Дадай CSV ніжэй.');
+    const steps = (id, rows, empty) => table($(id), ['Крок', 'iOS', 'Android', 'Разам'],
+      stepTable(rows, ['ios', 'android']).map((s, i) => [s.label, ...s.cells.map(c => i ? { text: part(c.n, c.size), className: c.size < FEW ? 'few' : '' } : fmt(c.n))]), empty);
+    steps('account-steps', funnel.accounts, 'У гэтым перыядзе не было рэгістрацый');
+    steps('install-steps', funnel.installs, funnel.events_since ? 'У гэтым перыядзе ніхто з новых не ўключыў збор крокаў' : 'Даныя з’явяцца пасля рэлізу версіі, якая пытаецца згоду');
+    $('install-sub').textContent = 'Толькі тыя, хто пагадзіўся дзяліцца крокамі на першым экране.'
+      + (funnel.events_since ? ` Збіраем з ${dayLong.format(toDate(funnel.events_since))}.` : '');
+  }
+
+  // ---------- store import ----------
+  let storeFile = null;
+  const storeForm = $('store-form'), storeButton = storeForm.querySelector('button');
+  const storeColumns = () => Object.fromEntries(METRICS.map(m => [m, storeForm.elements[m].value === '' ? null : Number(storeForm.elements[m].value)]));
+  function previewStore() {
+    $('store-error').textContent = ''; $('store-preview').textContent = ''; storeButton.disabled = true;
+    try {
+      const rows = storeRows(storeFile, storeColumns());
+      const total = m => rows.reduce((sum, row) => sum + (row[m] ?? 0), 0);
+      const names = { impressions: 'паказы', page_views: 'прагляды старонкі', downloads: 'спампоўкі' };
+      const days = rows.map(row => row.day).sort();
+      $('store-preview').textContent = `${dayLong.format(toDate(days[0]))} – ${dayLong.format(toDate(days.at(-1)))}, дзён: ${fmt(rows.length)}. `
+        + METRICS.filter(m => storeColumns()[m] != null).map(m => `${names[m]}: ${fmt(total(m))}`).join(', ') + '. Звер з крамай перад захаваннем.';
+      storeButton.disabled = false;
+      return rows;
+    } catch (err) { $('store-error').textContent = err.message; return null; }
+  }
+  storeForm.elements.file.addEventListener('change', async () => {
+    const file = storeForm.elements.file.files[0];
+    storeFile = null; storeButton.disabled = true; $('store-error').textContent = ''; $('store-preview').textContent = '';
+    const show = on => { for (const label of storeForm.querySelectorAll('[data-metric]')) label.hidden = !on; };
+    show(false);
+    if (!file) return;
+    try {
+      const parsed = parseStoreCsv(decode(new Uint8Array(await file.arrayBuffer())));
+      if (file !== storeForm.elements.file.files[0]) return;
+      storeFile = parsed;
+      for (const m of METRICS) {
+        storeForm.elements[m].replaceChildren(new Option('Не браць', ''), ...parsed.columns.map((name, i) => new Option(name || `Слупок ${i + 2}`, i)));
+        storeForm.elements[m].value = parsed.columnFor[m] ?? '';
+      }
+      show(true); previewStore();
+    } catch (err) { $('store-error').textContent = err.message; }
+  });
+  for (const m of METRICS) storeForm.elements[m].addEventListener('change', previewStore);
+  storeForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const rows = storeFile && previewStore();
+    if (!rows) return;
+    storeButton.disabled = true;
+    try {
+      const res = await adminFetch('admin-store', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ store: storeForm.elements.store.value, rows }) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      storeForm.elements.file.value = ''; storeForm.elements.file.dispatchEvent(new Event('change'));
+      await load();
+      $('store-preview').textContent = `Захавана дзён: ${fmt(rows.length)}.`;
+    } catch (err) {
+      if (!(err instanceof SignedOut)) $('store-error').textContent = `Не атрымалася захаваць: ${err.message}`;
+      storeButton.disabled = !storeFile;
+    }
+  });
+
   async function saveMark(button, body) {
     button.disabled = true; $('mark-error').textContent = '';
     try {
@@ -859,6 +970,7 @@
     $('meta').textContent = `${dayLong.format(toDate(d.range.from))} – ${dayLong.format(toDate(d.range.to))} · ${fmt(days)} дз. · параўнанне з ${prevNote} · пояс ${d.range.tz} · абноўлена ${new Date(d.range.generated_at).toLocaleTimeString(['be', 'ru'], { hour: '2-digit', minute: '2-digit' })}`;
 
     renderMarketing(d.marketing);
+    renderPath(d.funnel);
 
     // Audience
     const a = $('kpi-audience'); a.replaceChildren();
@@ -1033,7 +1145,8 @@
       state.data = null; state.seq++;
       document.body.classList.remove('loading');
       for (const el of document.querySelectorAll('.kpis,.chart,.bars,.dyn,.legend,#sources,#cohorts,#table')) el.replaceChildren();
-      for (const id of ['meta', 'app-error', 'mk-error', 'mark-error', 'week-range', 'funnel-sub', 'invites-note']) $(id).textContent = '';
+      for (const id of ['meta', 'app-error', 'mk-error', 'mark-error', 'week-range', 'funnel-sub', 'invites-note', 'install-sub', 'path-error']) $(id).textContent = '';
+      storeForm.reset(); storeForm.elements.file.dispatchEvent(new Event('change'));
       hideTip();
     },
   });
