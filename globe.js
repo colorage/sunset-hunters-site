@@ -5,11 +5,13 @@ const canvas = document.getElementById('globe');
 const stage = document.getElementById('globe-stage');
 const leadersSvg = document.getElementById('globe-leaders');
 const coordsEl = document.getElementById('coords');
+const widgetCityEl = document.getElementById('widget-city');
+const widgetCountdownEl = document.getElementById('widget-countdown');
 const ctx = canvas.getContext('2d');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobileQuery = matchMedia('(max-width: 640px)');
 
-const fallback = { lat: 52.2297, lon: 21.0122 };
+const fallback = { lat: 52.2297, lon: 21.0122, city: 'Warsaw' };
 let locationData = fallback;
 let rotation = -0.32;
 let tilt = 0.24;
@@ -518,21 +520,55 @@ function setCoords(data) {
   if (coordsEl) {
     coordsEl.textContent = `${Math.abs(data.lat).toFixed(4)}° ${data.lat >= 0 ? 'N' : 'S'} · ${Math.abs(data.lon).toFixed(4)}° ${data.lon >= 0 ? 'E' : 'W'}`;
   }
+  if (widgetCityEl && data.city) {
+    widgetCityEl.textContent = data.city;
+  }
 }
 
 async function locate() {
   setCoords(fallback);
-  try {
-    const response = await fetch('https://ipapi.co/json/');
-    if (!response.ok) return;
-    const data = await response.json();
-    if (Number.isFinite(data.latitude) && Number.isFinite(data.longitude)) {
-      setCoords({ lat: data.latitude, lon: data.longitude });
+  const providers = [
+    async () => {
+      const response = await fetch('https://ipapi.co/json/');
+      if (!response.ok) return null;
+      const data = await response.json();
+      if (!Number.isFinite(data.latitude) || !Number.isFinite(data.longitude)) return null;
+      return { lat: data.latitude, lon: data.longitude, city: data.city || fallback.city };
+    },
+    async () => {
+      const response = await fetch('https://ipwho.is/');
+      if (!response.ok) return null;
+      const data = await response.json();
+      if (!data.success || !Number.isFinite(data.latitude) || !Number.isFinite(data.longitude)) return null;
+      return { lat: data.latitude, lon: data.longitude, city: data.city || fallback.city };
+    },
+  ];
+  for (const fetchGeo of providers) {
+    try {
+      const result = await fetchGeo();
+      if (result) {
+        setCoords(result);
+        return;
+      }
+    } catch {
+      // Try next provider or keep fallback city/coordinates.
     }
-  } catch {
-    // Keep fallback coordinates when IP geolocation is unavailable.
   }
 }
+
+// Live 45-minute countdown widget — always starts at 45:00 on every page visit
+const WIDGET_DURATION_SEC = 45 * 60;
+const widgetStartMs = Date.now();
+function tickWidgetCountdown() {
+  if (!widgetCountdownEl) return;
+  const elapsed = Math.floor((Date.now() - widgetStartMs) / 1000);
+  const remaining = WIDGET_DURATION_SEC - (elapsed % (WIDGET_DURATION_SEC + 1));
+  const mins = String(Math.floor(remaining / 60)).padStart(2, '0');
+  const secs = String(remaining % 60).padStart(2, '0');
+  widgetCountdownEl.textContent = `${mins}:${secs}`;
+}
+tickWidgetCountdown();
+setInterval(tickWidgetCountdown, 1000);
 
 canvas.addEventListener('pointerdown', event => {
   dragging = true;
