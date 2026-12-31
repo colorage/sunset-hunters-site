@@ -1,4 +1,5 @@
 import { TAU, RAD, solarPosition, unitVector, rotate, dot, terminatorPoints, landPoints } from './globe-math.mjs';
+import { DESKTOP_SLOTS, MOBILE_SLOTS, pickSlotCities } from './globe-cards.mjs';
 
 const canvas = document.getElementById('globe');
 const stage = document.getElementById('globe-stage');
@@ -6,6 +7,7 @@ const leadersSvg = document.getElementById('globe-leaders');
 const coordsEl = document.getElementById('coords');
 const ctx = canvas.getContext('2d');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const mobileQuery = matchMedia('(max-width: 640px)');
 
 const fallback = { lat: 52.2297, lon: 21.0122 };
 let locationData = fallback;
@@ -15,6 +17,9 @@ let targetRotation = null;
 let targetTilt = null;
 let points = [];
 let dragging = false;
+let dragMoved = false;
+let pointerDownX = 0;
+let pointerDownY = 0;
 let lastX = 0;
 let lastY = 0;
 let resumeAt = 0;
@@ -23,18 +28,32 @@ let solarSecond = -1;
 let sun;
 let boundary;
 
-// Featured sunset spots with real photos pinned directly onto the rotating 3D globe
+// 24 worldwide Unsplash-licensed sunset spots across every continent & longitude band (no Supabase)
 const PHOTO_PINS = [
-  { id: 'lisbon', lat: 38.7223, lon: -9.1393, src: 'assets/pin-lisbon.jpg', size: 0, card: true },
-  { id: 'split', lat: 43.5081, lon: 16.4402, src: 'assets/pin-split.jpg', size: 0, card: true },
-  { id: 'rio', lat: -22.9068, lon: -43.1729, src: 'assets/pin-rio.jpg', size: 0, card: true },
-  { id: 'capetown', lat: -33.9249, lon: 18.4241, src: 'assets/pin-capetown.jpg', size: 15, card: true },
-  { id: 'london', lat: 51.5072, lon: -0.1276, src: 'assets/pin-london.jpg', size: 14 },
-  { id: 'barcelona', lat: 41.3874, lon: 2.1686, src: 'assets/pin-barcelona.jpg', size: 15 },
-  { id: 'rome', lat: 41.9028, lon: 12.4964, src: 'assets/pin-rome.jpg', size: 13 },
-  { id: 'athens', lat: 37.9838, lon: 23.7275, src: 'assets/pin-athens.jpg', size: 12 },
-  { id: 'marrakech', lat: 31.6295, lon: -7.9811, src: 'assets/pin-marrakech.jpg', size: 15 },
-  { id: 'reykjavik', lat: 64.1466, lon: -21.9426, src: 'assets/pin-reykjavik.jpg', size: 12 },
+  { id: 'honolulu', label: 'Honolulu, US', rays: 214, lat: 21.3069, lon: -157.8583, src: 'assets/pin-honolulu.jpg', size: 14 },
+  { id: 'vancouver', label: 'Vancouver, CA', rays: 176, lat: 49.2827, lon: -123.1207, src: 'assets/pin-vancouver.jpg', size: 13 },
+  { id: 'sanfrancisco', label: 'San Francisco', rays: 268, lat: 37.7749, lon: -122.4194, src: 'assets/pin-sanfrancisco.jpg', size: 15 },
+  { id: 'mexicocity', label: 'Mexico City', rays: 192, lat: 19.4326, lon: -99.1332, src: 'assets/pin-mexicocity.jpg', size: 14 },
+  { id: 'newyork', label: 'New York, US', rays: 284, lat: 40.7128, lon: -74.0060, src: 'assets/pin-newyork.jpg', size: 15 },
+  { id: 'lima', label: 'Lima, PE', rays: 158, lat: -12.0464, lon: -77.0428, src: 'assets/pin-lima.jpg', size: 13 },
+  { id: 'rio', label: 'Rio, BR', rays: 164, lat: -22.9068, lon: -43.1729, src: 'assets/pin-rio.jpg', size: 15 },
+  { id: 'patagonia', label: 'Patagonia, AR', rays: 205, lat: -50.3379, lon: -72.2648, src: 'assets/pin-patagonia.jpg', size: 13 },
+  { id: 'reykjavik', label: 'Reykjavik, IS', rays: 147, lat: 64.1466, lon: -21.9426, src: 'assets/pin-reykjavik.jpg', size: 12 },
+  { id: 'lisbon', label: 'Lisbon, PT', rays: 246, lat: 38.7223, lon: -9.1393, src: 'assets/pin-lisbon.jpg', size: 15 },
+  { id: 'london', label: 'London, UK', rays: 183, lat: 51.5072, lon: -0.1276, src: 'assets/pin-london.jpg', size: 14 },
+  { id: 'barcelona', label: 'Barcelona, ES', rays: 231, lat: 41.3874, lon: 2.1686, src: 'assets/pin-barcelona.jpg', size: 14 },
+  { id: 'rome', label: 'Rome, IT', rays: 219, lat: 41.9028, lon: 12.4964, src: 'assets/pin-rome.jpg', size: 13 },
+  { id: 'split', label: 'Split, HR', rays: 189, lat: 43.5081, lon: 16.4402, src: 'assets/pin-split.jpg', size: 14 },
+  { id: 'santorini', label: 'Santorini, GR', rays: 294, lat: 36.3932, lon: 25.4615, src: 'assets/pin-santorini.jpg', size: 15 },
+  { id: 'marrakech', label: 'Marrakech, MA', rays: 172, lat: 31.6295, lon: -7.9811, src: 'assets/pin-marrakech.jpg', size: 14 },
+  { id: 'capetown', label: 'Cape Town', rays: 208, lat: -33.9249, lon: 18.4241, src: 'assets/pin-capetown.jpg', size: 15 },
+  { id: 'zanzibar', label: 'Zanzibar, TZ', rays: 166, lat: -6.1659, lon: 39.2026, src: 'assets/pin-zanzibar.jpg', size: 14 },
+  { id: 'dubai', label: 'Dubai, AE', rays: 241, lat: 25.2048, lon: 55.2708, src: 'assets/pin-dubai.jpg', size: 15 },
+  { id: 'mumbai', label: 'Mumbai, IN', rays: 195, lat: 19.0760, lon: 72.8777, src: 'assets/pin-mumbai.jpg', size: 14 },
+  { id: 'bali', label: 'Bali, ID', rays: 277, lat: -8.4095, lon: 115.1889, src: 'assets/pin-bali.jpg', size: 15 },
+  { id: 'tokyo', label: 'Tokyo, JP', rays: 312, lat: 35.6762, lon: 139.6503, src: 'assets/pin-tokyo.jpg', size: 15 },
+  { id: 'sydney', label: 'Sydney, AU', rays: 229, lat: -33.8688, lon: 151.2093, src: 'assets/pin-sydney.jpg', size: 15 },
+  { id: 'queenstown', label: 'Queenstown', rays: 184, lat: -45.0312, lon: 168.6626, src: 'assets/pin-queenstown.jpg', size: 13 },
 ].map(pin => {
   const img = new Image();
   img.decoding = 'async';
@@ -42,35 +61,109 @@ const PHOTO_PINS = [
   return { ...pin, vec: unitVector(pin.lat, pin.lon), img };
 });
 
-// Pre-build SVG dashed leader lines & anchor halos for each floating Polaroid card
+const pinById = new Map(PHOTO_PINS.map(p => [p.id, p]));
+
+// Bind each dynamic Polaroid slot element to its SVG leader line & crossfade layers
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const cardBindings = Array.from(stage.querySelectorAll('.photo-card')).map(el => {
-  const cityId = el.dataset.city;
-  const pin = PHOTO_PINS.find(p => p.id === cityId);
+const slotBindings = new Map();
+const currentSlotCities = {};
+let lockedCityId = null;
+let lockedUntil = 0;
+let lastSlotEval = 0;
+let visibleCanvasPins = [];
+
+for (const el of stage.querySelectorAll('.photo-card[data-slot]')) {
+  const slotId = el.dataset.slot;
+  const media = el.querySelector('.photo-card-media');
+  const imgBase = el.querySelector('.photo-img');
+  const imgNext = el.querySelector('.photo-img-next');
+  const meta = el.querySelector('.photo-card-meta');
+  const cityEl = el.querySelector('.photo-card-city');
+  const raysEl = el.querySelector('.photo-card-rays');
+
   const line = document.createElementNS(SVG_NS, 'line');
-  line.setAttribute('stroke', 'rgba(255, 206, 138, 0.72)');
+  line.setAttribute('stroke', 'rgba(255, 206, 138, 0.74)');
   line.setAttribute('stroke-width', '1.25');
   line.setAttribute('stroke-dasharray', '3 4');
   const halo = document.createElementNS(SVG_NS, 'circle');
   halo.setAttribute('r', '8');
   halo.setAttribute('fill', 'rgba(255, 107, 53, 0.28)');
-  halo.setAttribute('stroke', 'rgba(255, 206, 138, 0.88)');
+  halo.setAttribute('stroke', 'rgba(255, 206, 138, 0.9)');
   halo.setAttribute('stroke-width', '1');
   const core = document.createElementNS(SVG_NS, 'circle');
   core.setAttribute('r', '3.5');
   core.setAttribute('fill', '#ffc53d');
   leadersSvg.append(line, halo, core);
 
-  // Clicking a card gently rotates the globe to bring that city front and center
+  const binding = {
+    slotId,
+    el,
+    media,
+    imgBase,
+    imgNext,
+    meta,
+    cityEl,
+    raysEl,
+    line,
+    halo,
+    core,
+    cityId: el.dataset.city || null,
+    fadeTimer: 0,
+  };
+  currentSlotCities[slotId] = binding.cityId;
+  slotBindings.set(slotId, binding);
+
   el.addEventListener('click', () => {
-    if (!pin) return;
-    targetRotation = -pin.lon * RAD;
-    targetTilt = Math.max(-0.9, Math.min(0.9, pin.lat * RAD * 0.55));
-    resumeAt = performance.now() + 5000;
+    const pin = pinById.get(binding.cityId);
+    if (pin) focusCity(pin);
+  });
+}
+
+function focusCity(pin) {
+  targetRotation = -pin.lon * RAD;
+  targetTilt = Math.max(-0.9, Math.min(0.9, pin.lat * RAD * 0.55));
+  lockedCityId = pin.id;
+  lockedUntil = performance.now() + 5500;
+  resumeAt = performance.now() + 5500;
+  lastSlotEval = 0; // Promote immediately on next frame
+}
+
+function transitionSlotToCity(binding, pin) {
+  if (!pin || binding.cityId === pin.id) return;
+  binding.cityId = pin.id;
+  binding.el.dataset.city = pin.id;
+  binding.el.setAttribute('aria-label', `Focus globe on ${pin.label}`);
+  currentSlotCities[binding.slotId] = pin.id;
+
+  if (binding.fadeTimer) clearTimeout(binding.fadeTimer);
+
+  // Instant crossfade when reduced-motion is on
+  if (reducedMotion.matches) {
+    binding.imgBase.src = pin.src;
+    binding.imgBase.alt = `Sunset over ${pin.label}`;
+    binding.cityEl.textContent = pin.label;
+    binding.raysEl.textContent = `☀ ${pin.rays}`;
+    return;
+  }
+
+  binding.imgNext.src = pin.src;
+  binding.media.classList.remove('is-fading');
+  binding.meta.classList.add('is-swapping');
+
+  requestAnimationFrame(() => {
+    binding.media.classList.add('is-fading');
+    binding.cityEl.textContent = pin.label;
+    binding.raysEl.textContent = `☀ ${pin.rays}`;
+    binding.meta.classList.remove('is-swapping');
   });
 
-  return { el, pin, line, halo, core };
-});
+  binding.fadeTimer = setTimeout(() => {
+    binding.imgBase.src = pin.src;
+    binding.imgBase.alt = `Sunset over ${pin.label}`;
+    binding.media.classList.remove('is-fading');
+    binding.fadeTimer = 0;
+  }, 300);
+}
 
 function size() {
   const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -138,23 +231,64 @@ function terminatorPath(radius, cx, cy) {
   return path;
 }
 
-function drawCircularPhotoPins(radius, cx, cy) {
+function evaluateSlots(projectedPins, timestamp) {
+  const activeSlots = mobileQuery.matches ? MOBILE_SLOTS : DESKTOP_SLOTS;
+  const activeSlotIds = new Set(activeSlots.map(s => s.id));
+  const projectedMap = new Map(projectedPins.map(p => [p.id, p]));
+
+  if (lockedCityId && timestamp > lockedUntil) lockedCityId = null;
+
+  // Trigger immediately if any active card's city rotated out of front view
+  let urgent = false;
+  for (const slot of activeSlots) {
+    const cid = currentSlotCities[slot.id];
+    const p = cid ? projectedMap.get(cid) : null;
+    if (!p || p.z <= 0.14) {
+      urgent = true;
+      break;
+    }
+  }
+
+  if (urgent || timestamp - lastSlotEval >= 380) {
+    lastSlotEval = timestamp;
+    const picked = pickSlotCities(projectedPins, activeSlots, currentSlotCities, { lockedCityId });
+    for (const slot of activeSlots) {
+      const nextId = picked[slot.id];
+      const binding = slotBindings.get(slot.id);
+      if (binding && nextId && nextId !== binding.cityId) {
+        transitionSlotToCity(binding, pinById.get(nextId));
+      }
+    }
+  }
+
+  const activeFeaturedIds = new Set();
+  for (const slotId of activeSlotIds) {
+    const b = slotBindings.get(slotId);
+    if (b?.cityId) activeFeaturedIds.add(b.cityId);
+  }
+  return { activeSlotIds, activeFeaturedIds, projectedMap };
+}
+
+function drawCircularPhotoPins(projectedPins, activeFeaturedIds, radius, cx, cy) {
   const scaleFactor = radius / 265;
   const visible = [];
-  for (const pin of PHOTO_PINS) {
-    if (!pin.size) continue;
-    const p = rotate(pin.vec, rotation, tilt);
+  for (const p of projectedPins) {
     if (p.z <= 0.14) continue;
-    visible.push({ pin, p });
+    // Skip circular thumbnail for cities currently expanded into active Polaroid cards
+    // so their glowing amber anchor dot stays clean.
+    if (activeFeaturedIds.has(p.id)) continue;
+    visible.push(p);
   }
-  // Draw back-to-front by depth
-  visible.sort((a, b) => a.p.z - b.p.z);
+  visible.sort((a, b) => a.z - b.z);
 
-  for (const { pin, p } of visible) {
+  visibleCanvasPins = [];
+  for (const p of visible) {
+    const pin = p.pin;
     const x = cx + p.x * radius;
     const y = cy - p.y * radius;
     const depthAlpha = Math.min(1, (p.z - 0.14) / 0.28);
     const r = Math.max(8, pin.size * scaleFactor * (0.76 + 0.24 * p.z));
+    visibleCanvasPins.push({ pin, x, y, r });
 
     ctx.save();
     ctx.globalAlpha = depthAlpha;
@@ -184,7 +318,7 @@ function drawCircularPhotoPins(radius, cx, cy) {
   }
 }
 
-function updateLeaderLines(radius, cx, cy) {
+function updateLeaderLines(activeSlotIds, projectedMap, radius, cx, cy) {
   const stageRect = stage.getBoundingClientRect();
   const canvasRect = canvas.getBoundingClientRect();
   if (!stageRect.width || !canvasRect.width) return;
@@ -192,32 +326,23 @@ function updateLeaderLines(radius, cx, cy) {
   const offsetX = canvasRect.left - stageRect.left;
   const offsetY = canvasRect.top - stageRect.top;
 
-  for (const b of cardBindings) {
-    if (!b.pin) continue;
+  for (const [slotId, b] of slotBindings) {
     const cardRect = b.el.getBoundingClientRect();
-    const isVisible = cardRect.width > 0 && cardRect.height > 0;
-    if (!isVisible) {
+    const isVisible = activeSlotIds.has(slotId) && cardRect.width > 0 && cardRect.height > 0;
+    const p = b.cityId ? projectedMap.get(b.cityId) : null;
+
+    if (!isVisible || !p || p.z <= 0.08) {
+      b.el.classList.toggle('is-far', Boolean(isVisible && (!p || p.z <= 0.08)));
       b.line.style.display = 'none';
       b.halo.style.display = 'none';
       b.core.style.display = 'none';
       continue;
     }
 
-    const p = rotate(b.pin.vec, rotation, tilt);
-    const front = p.z > 0.08;
-    b.el.classList.toggle('is-far', !front);
-
-    if (!front) {
-      b.line.style.display = 'none';
-      b.halo.style.display = 'none';
-      b.core.style.display = 'none';
-      continue;
-    }
-
+    b.el.classList.remove('is-far');
     const tx = offsetX + cx + p.x * radius;
     const ty = offsetY + cy - p.y * radius;
 
-    // Anchor leader to nearest sensible edge of the card
     const cardCenterX = cardRect.left - stageRect.left + cardRect.width / 2;
     const cardCenterY = cardRect.top - stageRect.top + cardRect.height / 2;
     const sx = cardCenterX < tx
@@ -267,7 +392,7 @@ function draw(timestamp) {
         targetTilt = null;
       }
     } else if (!dragging && !reducedMotion.matches && timestamp > resumeAt) {
-      rotation += elapsed * 0.000032;
+      rotation += elapsed * 0.000048;
     }
 
     const now = new Date();
@@ -284,6 +409,13 @@ function draw(timestamp) {
       const cx = w / 2;
       const cy = h / 2;
       const radius = Math.min(w, h) * 0.43;
+
+      // Project all 24 worldwide cities once per frame
+      const projectedPins = PHOTO_PINS.map(pin => {
+        const p = rotate(pin.vec, rotation, tilt);
+        return { id: pin.id, pin, x: p.x, y: p.y, z: p.z };
+      });
+      const { activeSlotIds, activeFeaturedIds, projectedMap } = evaluateSlots(projectedPins, timestamp);
 
       ctx.clearRect(0, 0, w, h);
 
@@ -331,10 +463,10 @@ function draw(timestamp) {
       ctx.shadowBlur = 0;
 
       // User's live blue location pin
-      const pin = rotate(unitVector(locationData.lat, locationData.lon), rotation, tilt);
-      if (pin.z > 0) {
-        const x = cx + pin.x * radius;
-        const y = cy - pin.y * radius;
+      const userPin = rotate(unitVector(locationData.lat, locationData.lon), rotation, tilt);
+      if (userPin.z > 0) {
+        const x = cx + userPin.x * radius;
+        const y = cy - userPin.y * radius;
         ctx.beginPath();
         ctx.arc(x, y, 9, 0, TAU);
         ctx.fillStyle = 'rgba(88, 166, 255, 0.16)';
@@ -352,21 +484,33 @@ function draw(timestamp) {
       }
 
       // Circular sunset photo pins on the 3D surface
-      drawCircularPhotoPins(radius, cx, cy);
+      drawCircularPhotoPins(projectedPins, activeFeaturedIds, radius, cx, cy);
 
       ctx.restore();
 
-      // Subtle sphere rim
+      // Subtle sphere rim (highlights softly right on the sphere edge for keyboard focus only)
+      const kbFocus = canvas.matches(':focus-visible') && !dragging;
       ctx.beginPath();
       ctx.arc(cx, cy, radius, 0, TAU);
-      ctx.strokeStyle = 'rgba(123, 164, 225, 0.2)';
-      ctx.lineWidth = 0.85;
+      ctx.strokeStyle = kbFocus ? 'rgba(255, 206, 138, 0.65)' : 'rgba(123, 164, 225, 0.2)';
+      ctx.lineWidth = kbFocus ? 1.75 : 0.85;
       ctx.stroke();
 
-      updateLeaderLines(radius, cx, cy);
+      updateLeaderLines(activeSlotIds, projectedMap, radius, cx, cy);
     }
   }
   requestAnimationFrame(draw);
+}
+
+function hitTestCanvasPin(clientX, clientY) {
+  const rect = canvas.getBoundingClientRect();
+  const mx = clientX - rect.left;
+  const my = clientY - rect.top;
+  for (let i = visibleCanvasPins.length - 1; i >= 0; i--) {
+    const item = visibleCanvasPins[i];
+    if (Math.hypot(mx - item.x, my - item.y) <= item.r + 5) return item.pin;
+  }
+  return null;
 }
 
 function setCoords(data) {
@@ -392,22 +536,33 @@ async function locate() {
 
 canvas.addEventListener('pointerdown', event => {
   dragging = true;
+  dragMoved = false;
   targetRotation = null;
   targetTilt = null;
-  lastX = event.clientX;
-  lastY = event.clientY;
+  pointerDownX = lastX = event.clientX;
+  pointerDownY = lastY = event.clientY;
   canvas.setPointerCapture(event.pointerId);
 });
 
 canvas.addEventListener('pointermove', event => {
-  if (!dragging) return;
+  if (!dragging) {
+    canvas.style.cursor = hitTestCanvasPin(event.clientX, event.clientY) ? 'pointer' : 'grab';
+    return;
+  }
+  if (Math.hypot(event.clientX - pointerDownX, event.clientY - pointerDownY) > 6) {
+    dragMoved = true;
+  }
   rotation += (event.clientX - lastX) / 220;
   tilt = Math.max(-1.2, Math.min(1.2, tilt + (event.clientY - lastY) / 300));
   lastX = event.clientX;
   lastY = event.clientY;
 });
 
-function release() {
+function release(event) {
+  if (dragging && !dragMoved && event?.type === 'pointerup') {
+    const hit = hitTestCanvasPin(event.clientX, event.clientY);
+    if (hit) focusCity(hit);
+  }
   dragging = false;
   resumeAt = performance.now() + 4000;
 }
@@ -420,14 +575,36 @@ canvas.addEventListener('keydown', event => {
   event.preventDefault();
   targetRotation = null;
   targetTilt = null;
-  if (event.key === 'ArrowLeft') rotation -= 0.12;
-  if (event.key === 'ArrowRight') rotation += 0.12;
-  if (event.key === 'ArrowUp') tilt = Math.min(1.2, tilt + 0.12);
-  if (event.key === 'ArrowDown') tilt = Math.max(-1.2, tilt - 0.12);
+  if (event.key === 'ArrowLeft') rotation -= 0.14;
+  if (event.key === 'ArrowRight') rotation += 0.14;
+  if (event.key === 'ArrowUp') tilt = Math.min(1.2, tilt + 0.14);
+  if (event.key === 'ArrowDown') tilt = Math.max(-1.2, tilt - 0.14);
   resumeAt = performance.now() + 4000;
 });
 
-window.addEventListener('resize', size);
+// Expose lightweight debug hook for automated hemisphere tests
+window.__sunsetGlobe = {
+  setView(rotDeg, tiltRad = 0.24) {
+    targetRotation = null;
+    targetTilt = null;
+    lockedCityId = null;
+    rotation = rotDeg * RAD;
+    tilt = tiltRad;
+    lastSlotEval = 0;
+    resumeAt = performance.now() + 10000;
+  },
+  getSlots() {
+    return { ...currentSlotCities };
+  },
+  pinCount: PHOTO_PINS.length,
+};
+
+window.addEventListener('resize', () => {
+  size();
+  lastSlotEval = 0;
+});
+mobileQuery.addEventListener('change', () => { lastSlotEval = 0; });
+
 size();
 locate();
 requestAnimationFrame(draw);

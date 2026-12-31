@@ -578,7 +578,8 @@
       border-radius: 50%;
     }
     #globe:active { cursor: grabbing; }
-    #globe:focus-visible { outline: 2px solid var(--amber); outline-offset: 6px; }
+    #globe:focus { outline: none; }
+    #globe:focus-visible { outline: none; }
 
     .globe-leaders {
       position: absolute;
@@ -613,25 +614,41 @@
         0 0 32px rgba(255, 145, 65, 0.36);
     }
     .photo-card:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
-    .photo-card img {
+    .photo-card-media {
+      position: relative;
       width: 100%;
       aspect-ratio: 1 / 0.86;
-      object-fit: cover;
       border-radius: 10px;
+      overflow: hidden;
       margin-bottom: 8px;
+      background: #1c142e;
     }
+    .photo-card-media img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.28s ease;
+    }
+    .photo-card-media .photo-img-next { opacity: 0; }
+    .photo-card-media.is-fading .photo-img-next { opacity: 1; }
     .photo-card-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      transition: opacity 0.22s ease;
     }
+    .photo-card-meta.is-swapping { opacity: 0.35; }
     .photo-card-city {
       font-family: var(--font-body);
       font-size: 12px;
       font-weight: 600;
       color: #1c142e;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .photo-card-rays {
       font-family: var(--font-mono);
@@ -639,13 +656,14 @@
       font-weight: 700;
       color: var(--orange-deep);
       white-space: nowrap;
+      flex: none;
     }
     .photo-card.is-far { opacity: 0.55; }
 
-    .card-lisbon { top: 4%; left: 1%; }
-    .card-split { top: 18%; right: 0%; width: 156px; }
-    .card-rio { bottom: 6%; left: 3%; width: 152px; }
-    .card-capetown { display: none; }
+    .card-tl { top: 4%; left: 1%; }
+    .card-mr { top: 18%; right: 0%; width: 156px; }
+    .card-bl { bottom: 6%; left: 3%; width: 152px; }
+    .card-br { display: none; }
 
     /* =====================================================================
        SECTION 3: CINEMATIC SUNSET PHOTO FINALE [IMAGE #1] + FOOTER
@@ -891,16 +909,16 @@
       }
       #globe { width: 95%; max-width: 334px; }
       .photo-card {
-        width: 114px;
+        width: 118px;
         padding: 6px 6px 7px;
         border-radius: 12px;
       }
-      .photo-card img { border-radius: 7px; margin-bottom: 5px; }
+      .photo-card-media { border-radius: 7px; margin-bottom: 5px; }
       .photo-card-city { font-size: 10px; }
       .photo-card-rays { font-size: 9px; }
-      .card-lisbon { top: 0; left: 0; width: 114px; }
-      .card-split, .card-rio { display: none; }
-      .card-capetown { display: block; bottom: 4px; right: 0; width: 114px; }
+      .card-tl { top: 0; left: 0; width: 118px; }
+      .card-mr, .card-bl { display: none; }
+      .card-br { display: block; bottom: 4px; right: 0; width: 118px; }
 
       .finale { min-height: 690px; }
       .finale-bg { object-position: 78% 44%; }
@@ -1054,32 +1072,44 @@
             <canvas id="globe" tabindex="0" aria-label="Interactive rotating globe showing the live day-night terminator and sunset photos around the world"></canvas>
             <svg class="globe-leaders" id="globe-leaders" aria-hidden="true"></svg>
 
-            <button type="button" class="photo-card card-lisbon" data-city="lisbon" aria-label="Focus globe on Lisbon, Portugal">
-              <img src="assets/pin-lisbon.jpg" alt="Sunset over Lisbon, Portugal" loading="lazy" />
+            <button type="button" class="photo-card card-tl" data-slot="tl" data-city="lisbon" aria-label="Focus globe on Lisbon, PT">
+              <div class="photo-card-media">
+                <img class="photo-img" src="assets/pin-lisbon.jpg" alt="Sunset over Lisbon, PT" loading="lazy" />
+                <img class="photo-img-next" src="assets/pin-lisbon.jpg" alt="" aria-hidden="true" />
+              </div>
               <div class="photo-card-meta">
                 <span class="photo-card-city">Lisbon, PT</span>
                 <span class="photo-card-rays">☀ 246</span>
               </div>
             </button>
 
-            <button type="button" class="photo-card card-split" data-city="split" aria-label="Focus globe on Split, Croatia">
-              <img src="assets/pin-split.jpg" alt="Sunset over Split, Croatia" loading="lazy" />
+            <button type="button" class="photo-card card-mr" data-slot="mr" data-city="split" aria-label="Focus globe on Split, HR">
+              <div class="photo-card-media">
+                <img class="photo-img" src="assets/pin-split.jpg" alt="Sunset over Split, HR" loading="lazy" />
+                <img class="photo-img-next" src="assets/pin-split.jpg" alt="" aria-hidden="true" />
+              </div>
               <div class="photo-card-meta">
                 <span class="photo-card-city">Split, HR</span>
                 <span class="photo-card-rays">☀ 189</span>
               </div>
             </button>
 
-            <button type="button" class="photo-card card-rio" data-city="rio" aria-label="Focus globe on Rio de Janeiro, Brazil">
-              <img src="assets/pin-rio.jpg" alt="Sunset over Rio de Janeiro, Brazil" loading="lazy" />
+            <button type="button" class="photo-card card-bl" data-slot="bl" data-city="rio" aria-label="Focus globe on Rio, BR">
+              <div class="photo-card-media">
+                <img class="photo-img" src="assets/pin-rio.jpg" alt="Sunset over Rio, BR" loading="lazy" />
+                <img class="photo-img-next" src="assets/pin-rio.jpg" alt="" aria-hidden="true" />
+              </div>
               <div class="photo-card-meta">
                 <span class="photo-card-city">Rio, BR</span>
                 <span class="photo-card-rays">☀ 164</span>
               </div>
             </button>
 
-            <button type="button" class="photo-card card-capetown" data-city="capetown" aria-label="Focus globe on Cape Town, South Africa">
-              <img src="assets/pin-split.jpg" alt="Sunset over Cape Town, South Africa" loading="lazy" />
+            <button type="button" class="photo-card card-br" data-slot="br" data-city="capetown" aria-label="Focus globe on Cape Town">
+              <div class="photo-card-media">
+                <img class="photo-img" src="assets/pin-capetown.jpg" alt="Sunset over Cape Town" loading="lazy" />
+                <img class="photo-img-next" src="assets/pin-capetown.jpg" alt="" aria-hidden="true" />
+              </div>
               <div class="photo-card-meta">
                 <span class="photo-card-city">Cape Town</span>
                 <span class="photo-card-rays">☀ 189</span>
