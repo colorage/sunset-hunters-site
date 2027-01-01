@@ -1,5 +1,22 @@
 import { TAU, RAD, solarPosition, unitVector, rotate, dot, terminatorPoints, landPoints } from './globe-math.mjs';
 import { DESKTOP_SLOTS, MOBILE_SLOTS, pickSlotCities } from './globe-cards.mjs';
+import { STORE_URLS, detectPlatform } from './platform.mjs';
+
+// Sync OS priority attribute and point mobile Get App CTA directly to the native store
+const detectedPlatform = detectPlatform({
+  userAgent: navigator.userAgent,
+  platform: navigator.platform,
+  userAgentDataPlatform: navigator.userAgentData?.platform,
+  maxTouchPoints: navigator.maxTouchPoints,
+});
+document.documentElement.dataset.os = detectedPlatform.os;
+if (detectedPlatform.mobileStore) {
+  const mobileCta = document.querySelector('.nav-cta-mobile');
+  if (mobileCta) {
+    mobileCta.href = STORE_URLS[detectedPlatform.mobileStore];
+    mobileCta.rel = 'noopener';
+  }
+}
 
 const canvas = document.getElementById('globe');
 const stage = document.getElementById('globe-stage');
